@@ -542,14 +542,83 @@ class PickupRequest extends Model
      */
     public function todayRunApiArray(bool $includeOtp = false): ?array
     {
-        $run = $this->relationLoaded('dayRuns')
-            ? $this->dayRuns->firstWhere('date', now()->toDateString())
-            : ShiftDayRun::query()
-                ->where('pickup_request_id', $this->id)
-                ->whereDate('date', now()->toDateString())
-                ->first();
+        return $this->todayRun()?->toApiArray($includeOtp);
+    }
 
-        return $run?->toApiArray($includeOtp);
+    /**
+     * Today's day run (null until someone opens the shift today).
+     */
+    public function todayRun(): ?ShiftDayRun
+    {
+        $today = now()->toDateString();
+
+        if ($this->relationLoaded('dayRuns')) {
+            return $this->dayRuns->first(fn (ShiftDayRun $run) => $run->date?->toDateString() === $today);
+        }
+
+        return ShiftDayRun::query()
+            ->where('pickup_request_id', $this->id)
+            ->whereDate('date', $today)
+            ->first();
+    }
+
+    /**
+     * Booking status for the app. picked_up / dropped only count for today's run,
+     * so a monthly shift never shows yesterday's progress.
+     */
+    public function effectiveStatus(?ShiftDayRun $run = null): string
+    {
+        if (! in_array($this->status, ['picked_up', 'dropped'], true)) {
+            return (string) $this->status;
+        }
+
+        $run ??= $this->todayRun();
+
+        return match ($run?->status) {
+            ShiftDayRun::PICKED_UP => 'picked_up',
+            ShiftDayRun::DROPPED, ShiftDayRun::COMPLETED => 'dropped',
+            default => 'accepted',
+        };
+    }
+
+    /**
+     * Does this shift run today (active, inside its dates, on one of its days, not a holiday / skip)?
+     */
+    public function isScheduledToday(): bool
+    {
+        if (! in_array($this->status, ['accepted', 'picked_up', 'dropped'], true)) {
+            return false;
+        }
+
+        $today = now()->startOfDay();
+        if ($this->shift_start_date && $this->shift_start_date->gt($today)) {
+            return false;
+        }
+        if ($this->shift_end_date && $this->shift_end_date->lt($today)) {
+            return false;
+        }
+
+        $weekday = strtolower(now()->englishDayOfWeek);
+        $days = collect($this->days ?? [])->map(fn ($day) => strtolower((string) $day));
+        if (! $days->contains($weekday) && ! $days->contains(substr($weekday, 0, 3))) {
+            return false;
+        }
+
+        return ! app(\App\Services\AttendanceService::class)->isOffDay($this);
+    }
+
+    /**
+     * Today's progress: scheduled, started, arrived, picked_up, dropped, completed, skipped, absent or not_scheduled.
+     */
+    public function todayStatus(?ShiftDayRun $run = null): string
+    {
+        $run ??= $this->todayRun();
+
+        if ((! $run || $run->status === ShiftDayRun::SCHEDULED) && ! $this->isScheduledToday()) {
+            return 'not_scheduled';
+        }
+
+        return $run?->status ?? ShiftDayRun::SCHEDULED;
     }
 
     public function dayRuns()
@@ -681,6 +750,7 @@ class PickupRequest extends Model
     public function toApiArray(string $audience = 'user'): array
     {
         $this->loadMissing(['city', 'area', 'dropArea', 'student', 'driver', 'vehicle', 'stops.area']);
+        $todayRun = $this->todayRun();
 
         return [
             'id' => $this->id,
@@ -688,7 +758,9 @@ class PickupRequest extends Model
             'service_type' => $this->resolvedServiceType(),
             'trip_mode' => $this->tripMode(),
             'trip_mode_label' => $this->tripModeLabel(),
-            'status' => $this->status,
+            'status' => $this->effectiveStatus($todayRun),
+            'today_status' => $this->todayStatus($todayRun),
+            'is_scheduled_today' => $this->isScheduledToday(),
             'parent_id' => $this->parent_id,
             'parent' => $this->relationLoaded('parent') ? $this->parent : null,
             'student_id' => $this->student_id,
@@ -741,7 +813,7 @@ class PickupRequest extends Model
             'payment_status' => $this->payment_status ?: self::PAYMENT_UNPAID,
             'payment' => $this->paymentApiArray($audience),
             'tracking' => $this->trackingApiArray(),
-            'today' => $this->todayRunApiArray($audience === 'user'),
+            'today' => $todayRun?->toApiArray($audience === 'user'),
             'passenger_count' => (int) ($this->passenger_count ?: 1),
             'auto_renew' => (bool) $this->auto_renew,
             'renewal_status' => $this->renewal_status ?: 'none',

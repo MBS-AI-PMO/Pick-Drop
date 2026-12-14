@@ -7,9 +7,12 @@
     <h4 class="mb-1">Calendar</h4>
     <p class="text-secondary mb-0">Holidays, scheduled trips, skips and cover drivers in one calendar.</p>
   </div>
-  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#announceOffDayModal">
-    <i data-lucide="plus" class="icon-sm me-1"></i> Announce off day
-  </button>
+  <div class="d-flex gap-2">
+    <x-clear-all :action="route('sections.clear', 'holidays')" />
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#announceOffDayModal">
+      <i data-lucide="plus" class="icon-sm me-1"></i> Announce off day
+    </button>
+  </div>
 </div>
 
 <div class="row g-3">
@@ -278,8 +281,15 @@
     color: #f4f7fb;
   }
   @media (max-width: 767.98px) {
+    .pd-cal-grid { gap: 4px; }
     .pd-cal-day { min-height: 72px; padding: 6px; }
     .pd-cal-chip { font-size: 10px; }
+    .pd-cal-weekdays span { font-size: 11px; }
+  }
+  @media (max-width: 400px) {
+    .pd-cal-grid { gap: 2px; }
+    .pd-cal-day { min-height: 58px; padding: 3px; }
+    .pd-cal-weekdays span { font-size: 9px; letter-spacing: 0; }
   }
 </style>
 @endpush

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ManagesVerificationDocuments;
+use App\Models\Area;
 use App\Models\City;
 use App\Models\DriverVerification;
 use App\Models\DriverVehicleVerification;
@@ -56,7 +57,7 @@ class DriverVerificationController extends Controller
 
     public function show(Request $request, DriverVerification $driverVerification)
     {
-        $driverVerification->load(['user', 'city', 'reviewer']);
+        $driverVerification->load(['user.city', 'city', 'reviewer']);
 
         return view('pickdrop.driver-verifications.show', [
             'verification' => $driverVerification,
@@ -66,24 +67,39 @@ class DriverVerificationController extends Controller
 
     public function edit(Request $request, DriverVerification $driverVerification)
     {
-        $driverVerification->load(['user', 'city']);
-        $cities = City::active()->orderBy('name')->get(['id', 'name']);
+        $driverVerification->load(['user.city', 'city']);
+        $assignedCity = $this->assignedCity($driverVerification);
+        $serviceAreas = $assignedCity
+            ? Area::query()->active()->where('city_id', $assignedCity->id)->orderBy('name')->get(['id', 'name'])
+            : collect();
 
         return view('pickdrop.driver-verifications.edit', [
             'verification' => $driverVerification,
-            'cities' => $cities,
+            'assignedCity' => $assignedCity,
+            'serviceAreas' => $serviceAreas,
             'listUrl' => $this->verificationListUrl($request),
         ]);
     }
 
     public function update(Request $request, DriverVerification $driverVerification)
     {
+        $driverVerification->load(['user.city', 'city']);
+        $assignedCity = $this->assignedCity($driverVerification);
+        $hasServiceAreas = $assignedCity
+            && Area::query()->active()->where('city_id', $assignedCity->id)->exists();
+
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
             'father_name' => ['nullable', 'string', 'max:255'],
             'date_of_birth' => ['required', 'date', 'before:today'],
             'address' => ['required', 'string', 'max:500'],
-            'city_id' => ['required', 'integer', 'exists:cities,id'],
+            'service_areas' => [$hasServiceAreas ? 'required' : 'nullable', 'array', 'min:1'],
+            'service_areas.*' => [
+                'integer',
+                Rule::exists('areas', 'id')->where(function ($query) use ($assignedCity) {
+                    $query->where('city_id', $assignedCity?->id)->where('status', 'Active');
+                }),
+            ],
             'cnic_number' => [
                 'required',
                 'string',
@@ -106,7 +122,6 @@ class DriverVerificationController extends Controller
                 'father_name' => $validated['father_name'] ?? null,
                 'date_of_birth' => $validated['date_of_birth'],
                 'address' => $validated['address'],
-                'city_id' => (int) $validated['city_id'],
                 'cnic_number' => $this->normalizeCnicNumber($validated['cnic_number']),
                 'license_number' => $validated['license_number'],
                 'license_expiry' => $validated['license_expiry'],
@@ -127,9 +142,14 @@ class DriverVerificationController extends Controller
 
             $driverVerification->update(array_merge($payload, $documentUpdates));
 
-            $driverVerification->user?->update([
-                'city_id' => (int) $validated['city_id'],
-            ]);
+            if ($driverVerification->user && $assignedCity && $hasServiceAreas) {
+                $areaIds = array_values(array_unique(array_map('intval', $validated['service_areas'] ?? [])));
+                $userUpdates = ['service_areas' => $areaIds];
+                if (! $driverVerification->user->city_id) {
+                    $userUpdates['city_id'] = $assignedCity->id;
+                }
+                $driverVerification->user->update($userUpdates);
+            }
 
             return redirect()
                 ->to($this->verificationListUrl($request))
@@ -210,6 +230,13 @@ class DriverVerificationController extends Controller
 
             return redirect()->back()->with('error', 'Failed to update status: ' . $e->getMessage());
         }
+    }
+
+    private function assignedCity(DriverVerification $driverVerification): ?City
+    {
+        $driverVerification->loadMissing(['user.city', 'city']);
+
+        return $driverVerification->user?->city ?? $driverVerification->city;
     }
 
     private function userStatusPayload(DriverVerification $driverVerification, string $status): array

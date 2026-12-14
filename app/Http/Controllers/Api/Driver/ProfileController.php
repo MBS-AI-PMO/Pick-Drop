@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\Driver;
 
 use App\Http\Controllers\Api\Driver\BaseApiController;
-use App\Models\Area;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -80,37 +79,36 @@ class ProfileController extends BaseApiController
                 unset($validated['availability_hours']);
             }
 
-            if (array_key_exists('city_id', $validated)
-                && !array_key_exists('service_areas', $validated)) {
+            if (array_key_exists('city_id', $validated)) {
                 $newCityId = (int) $validated['city_id'];
-                $this->assertCityIsActive($newCityId);
-                $existing = $user->service_areas ?? [];
-                if ($existing !== []) {
-                    if (Area::whereIn('id', $existing)->where('city_id', '!=', $newCityId)->exists()) {
-                        throw ValidationException::withMessages([
-                            'city_id' => ['Current service_areas are not in this city. Send service_areas for the new city together with city_id.'],
-                        ]);
-                    }
+                $currentCityId = (int) ($user->driverCityId() ?? 0);
+                if ($currentCityId !== 0 && $newCityId !== $currentCityId) {
+                    throw ValidationException::withMessages([
+                        'city_id' => ['City cannot be changed. You can update service areas within your assigned city.'],
+                    ]);
                 }
+                if (! $user->city_id && $currentCityId === 0) {
+                    $this->assertCityIsActive($newCityId);
+                    $user->city_id = $newCityId;
+                }
+                unset($validated['city_id']);
             }
 
-            $cityForAreas = (int) ($validated['city_id'] ?? $user->city_id);
+            $cityForAreas = (int) ($user->driverCityId() ?? 0);
 
             if (array_key_exists('service_areas', $validated)) {
                 if ($cityForAreas === 0) {
                     throw ValidationException::withMessages([
-                        'city_id' => ['Set city_id on your profile before updating service_areas, or send city_id in the same request.'],
+                        'city_id' => ['A city must be assigned before service areas can be updated.'],
                     ]);
                 }
                 $norm = array_values(array_unique(array_map('intval', $validated['service_areas'])));
                 $this->assertAreaIdsBelongToCity($cityForAreas, $norm);
                 $user->service_areas = $norm;
+                if (! $user->city_id) {
+                    $user->city_id = $cityForAreas;
+                }
                 unset($validated['service_areas']);
-            }
-
-            if (array_key_exists('city_id', $validated)) {
-                $user->city_id = $validated['city_id'];
-                unset($validated['city_id']);
             }
 
             $user->fill($validated);

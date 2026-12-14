@@ -147,8 +147,10 @@ class VehicleVerificationController extends BaseApiController
             $verification = $user->vehicleVerification;
             $categories = VehicleCategory::query()
                 ->where('status', 1)
+                ->orderBy('vehicle_type')
+                ->orderBy('passenger_capacity')
                 ->orderBy('vehicle_name')
-                ->get(['id', 'vehicle_name', 'passenger_capacity']);
+                ->get(['id', 'vehicle_name', 'vehicle_type', 'passenger_capacity']);
 
             return $this->successResponse([
                 'vehicle_verification_status' => $user->vehicleVerificationStatus(),

@@ -58,7 +58,7 @@ class InvoicePdfService
         });
     }
 
-    private function ensureDompdfAutoload(): void
+    public function ensureDompdfAutoload(): void
     {
         static $ready = false;
         if ($ready || class_exists(Dompdf::class)) {

@@ -35,7 +35,7 @@
             </div>
 
             <div class="mt-4">
-                <form action="{{ route('notifications.destroy', $notification) }}" method="POST" class="d-inline">
+                <form action="{{ route('notifications.destroy', $notification) }}" method="POST" class="d-inline" onsubmit="confirmDelete(event, this)">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger notification-clear-btn">

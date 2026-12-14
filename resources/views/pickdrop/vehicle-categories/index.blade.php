@@ -6,8 +6,9 @@
 <div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
   <div>
     <h4 class="mb-1">Vehicle Categories</h4>
-    <p class="text-secondary mb-0">Manage vehicle categories and capacities</p>
+    <p class="text-secondary mb-0">Manage categories by vehicle type and seating capacity</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'vehicle-categories')" />
 </div>
 
 {{-- Filters + Add Button --}}
@@ -71,7 +72,8 @@
         <thead class="table-light">
           <tr>
             <th class="ps-4 py-3">#</th>
-            <th class="py-3">Category Name</th>
+            <th class="py-3">Category</th>
+            <th class="py-3">Type</th>
             <th class="py-3">Passenger Capacity</th>
             <th class="py-3">Status</th>
             <th class="py-3 text-center">Actions</th>
@@ -81,7 +83,8 @@
           @forelse($categories as $category)
             <tr>
               <td class="ps-4 py-3 text-muted">{{ $categories->firstItem() + $loop->index }}</td>
-              <td class="py-3 fw-semibold">{{ $category->vehicle_name }}</td>
+              <td class="py-3 fw-semibold">{{ $category->display_name }}</td>
+              <td class="py-3 text-secondary">{{ $category->vehicle_type ?: '—' }}</td>
               <td class="py-3 text-secondary">{{ $category->passenger_capacity }} Seats</td>
               <td class="py-3">
                 @if($category->status == 1)
@@ -113,7 +116,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="5" class="text-center py-5">
+              <td colspan="6" class="text-center py-5">
                 <div class="mb-3 text-muted">
                   <i data-lucide="layers" style="width:48px;height:48px;opacity:0.4;"></i>
                 </div>
@@ -142,12 +145,24 @@
         @csrf
         <div class="modal-body pt-2">
           <div class="mb-3">
-            <label class="form-label fw-semibold">Vehicle Name <span class="text-danger">*</span></label>
-            <input type="text" name="vehicle_name" class="form-control" required placeholder="e.g. Minibus">
+            <label class="form-label fw-semibold">Vehicle Type <span class="text-danger">*</span></label>
+            <select id="add_vehicle_type" class="form-select" required>
+              <option value="">Select type</option>
+              @foreach(['Car', 'Van', 'Bus', 'Coaster', 'Minibus', 'Hiace', 'Pickup', 'Truck', 'Other'] as $type)
+                <option value="{{ $type }}">{{ $type }}</option>
+              @endforeach
+            </select>
+            <input type="text" id="add_vehicle_type_custom" class="form-control mt-2 d-none" placeholder="Enter the vehicle type">
+            <input type="hidden" name="vehicle_type" id="add_vehicle_type_value">
           </div>
           <div class="mb-3">
-            <label class="form-label fw-semibold">Passenger Capacity <span class="text-danger">*</span></label>
-            <input type="number" min="1" name="passenger_capacity" class="form-control" required placeholder="e.g. 14">
+            <label class="form-label fw-semibold">Seating Capacity <span class="text-danger">*</span></label>
+            <input type="number" min="1" name="passenger_capacity" id="add_passenger_capacity" class="form-control" required placeholder="e.g. 7">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+            <input type="text" name="vehicle_name" id="add_vehicle_name" class="form-control" required placeholder="e.g. 7-Seater Car">
+            <div class="form-text">Filled from the type and seats. You can change it.</div>
           </div>
           <div class="mb-3">
             <label class="form-label fw-semibold">Status</label>
@@ -179,12 +194,24 @@
         @method('PUT')
         <div class="modal-body pt-2">
           <div class="mb-3">
-            <label class="form-label fw-semibold">Vehicle Name <span class="text-danger">*</span></label>
-            <input type="text" name="vehicle_name" id="edit_vehicle_name" class="form-control" required>
+            <label class="form-label fw-semibold">Vehicle Type <span class="text-danger">*</span></label>
+            <select id="edit_vehicle_type" class="form-select" required>
+              <option value="">Select type</option>
+              @foreach(['Car', 'Van', 'Bus', 'Coaster', 'Minibus', 'Hiace', 'Pickup', 'Truck', 'Other'] as $type)
+                <option value="{{ $type }}">{{ $type }}</option>
+              @endforeach
+            </select>
+            <input type="text" id="edit_vehicle_type_custom" class="form-control mt-2 d-none" placeholder="Enter the vehicle type">
+            <input type="hidden" name="vehicle_type" id="edit_vehicle_type_value">
           </div>
           <div class="mb-3">
-            <label class="form-label fw-semibold">Passenger Capacity <span class="text-danger">*</span></label>
+            <label class="form-label fw-semibold">Seating Capacity <span class="text-danger">*</span></label>
             <input type="number" min="1" name="passenger_capacity" id="edit_passenger_capacity" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+            <input type="text" name="vehicle_name" id="edit_vehicle_name" class="form-control" required>
+            <div class="form-text">Filled from the type and seats. You can change it.</div>
           </div>
           <div class="mb-3">
             <label class="form-label fw-semibold">Status</label>
@@ -213,8 +240,12 @@
       <div class="modal-body pt-2">
         <div class="row g-3 view-detail-grid">
           <div class="col-12">
-            <label class="form-label mb-1">Vehicle Name</label>
+            <label class="form-label mb-1">Category</label>
             <div class="fw-semibold text-break" id="viewCategoryName">—</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label mb-1">Vehicle Type</label>
+            <div class="fw-semibold text-break" id="viewCategoryType">—</div>
           </div>
           <div class="col-md-6">
             <label class="form-label mb-1">Passenger Capacity</label>
@@ -250,10 +281,61 @@
     if (e.key === 'Enter') document.getElementById('filterForm').submit();
   });
 
+  const knownTypes = ['Car', 'Van', 'Bus', 'Coaster', 'Minibus', 'Hiace', 'Pickup', 'Truck'];
   const editModal = new bootstrap.Modal(document.getElementById('editCategoryModal'));
 
+  function categoryLabel(type, seats) {
+    type = (type || '').trim();
+    seats = parseInt(seats, 10);
+    if (!type || !seats) return '';
+    return seats + '-Seater ' + type;
+  }
+
+  function bindCategoryFields(prefix) {
+    const typeSelect = document.getElementById(prefix + '_vehicle_type');
+    const custom = document.getElementById(prefix + '_vehicle_type_custom');
+    const hidden = document.getElementById(prefix + '_vehicle_type_value');
+    const seats = document.getElementById(prefix + '_passenger_capacity');
+    const name = document.getElementById(prefix + '_vehicle_name');
+    const form = typeSelect.closest('form');
+
+    function chosenType() {
+      return typeSelect.value === 'Other' ? custom.value.trim() : typeSelect.value;
+    }
+
+    function syncCustom() {
+      custom.classList.toggle('d-none', typeSelect.value !== 'Other');
+      custom.required = typeSelect.value === 'Other';
+    }
+
+    function fillName() {
+      if (name.dataset.touched === '1') return;
+      const label = categoryLabel(chosenType(), seats.value);
+      if (label) name.value = label;
+    }
+
+    typeSelect.addEventListener('change', function () {
+      syncCustom();
+      fillName();
+    });
+    custom.addEventListener('input', fillName);
+    seats.addEventListener('input', fillName);
+    name.addEventListener('input', function () {
+      name.dataset.touched = '1';
+    });
+    form.addEventListener('submit', function () {
+      hidden.value = chosenType();
+    });
+
+    return { typeSelect, custom, syncCustom, name };
+  }
+
+  bindCategoryFields('add');
+  const editFields = bindCategoryFields('edit');
+
   function openViewModal(category) {
-    document.getElementById('viewCategoryName').textContent = category.vehicle_name || '—';
+    document.getElementById('viewCategoryName').textContent = category.display_name || category.vehicle_name || '—';
+    document.getElementById('viewCategoryType').textContent = category.vehicle_type || '—';
     document.getElementById('viewCategoryCapacity').textContent = category.passenger_capacity
       ? category.passenger_capacity + ' Seats'
       : '—';
@@ -265,7 +347,13 @@
   const updateCategoryUrlTemplate = "{{ route('vehicle-categories.update', ':id') }}";
 
   function openEditModal(category) {
-    document.getElementById('edit_vehicle_name').value      = category.vehicle_name;
+    const type = category.vehicle_type || '';
+    const known = knownTypes.indexOf(type) !== -1;
+    editFields.typeSelect.value = type && !known ? 'Other' : type;
+    editFields.custom.value = type && !known ? type : '';
+    editFields.syncCustom();
+    editFields.name.dataset.touched = '1';
+    editFields.name.value = category.display_name || category.vehicle_name || '';
     document.getElementById('edit_passenger_capacity').value = category.passenger_capacity;
     document.getElementById('edit_status').value            = category.status;
     document.getElementById('editCategoryForm').action      = updateCategoryUrlTemplate.replace(':id', category.id);

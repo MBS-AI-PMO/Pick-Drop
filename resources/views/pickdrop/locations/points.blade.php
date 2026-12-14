@@ -7,9 +7,12 @@
     <h4 class="mb-1">Pickup / Drop points</h4>
     <p class="text-secondary mb-0">Admin master points apps can pick when booking (optional presets)</p>
   </div>
-  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPointModal">
-    <i data-lucide="plus" class="icon-sm me-1"></i> Add point
-  </button>
+  <div class="d-flex gap-2">
+    <x-clear-all :action="route('sections.clear', 'points')" />
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPointModal">
+      <i data-lucide="plus" class="icon-sm me-1"></i> Add point
+    </button>
+  </div>
 </div>
 
 <div class="card mb-3">
@@ -98,7 +101,7 @@
                   <i data-lucide="pencil"></i>
                 </button>
                 <form method="POST" action="{{ route('locations.points.destroy', $point) }}" class="d-inline"
-                      onsubmit="return confirm('Remove this point?')">
+                      onsubmit="return confirmAction(event, this, 'Remove this point?')">
                   @csrf
                   @method('DELETE')
                   <button class="action-btn action-btn-delete" type="submit" title="Delete">
@@ -163,3 +166,41 @@
 </div>
 
 @endsection
+
+@push('custom-scripts')
+<script>
+  function syncPointAreas(citySelect) {
+    var form = citySelect.closest('form');
+    if (!form) return;
+    var areaSelect = form.querySelector('.js-point-area');
+    if (!areaSelect) return;
+
+    if (!areaSelect._pointAreaOptions) {
+      areaSelect._pointAreaOptions = Array.prototype.map.call(areaSelect.options, function (option) {
+        return option.cloneNode(true);
+      });
+    }
+
+    var cityId = String(citySelect.value || '');
+    var current = String(areaSelect.value || '');
+    areaSelect.innerHTML = '';
+
+    areaSelect._pointAreaOptions.forEach(function (option) {
+      if (option.value && String(option.getAttribute('data-city') || '') !== cityId) return;
+      var copy = option.cloneNode(true);
+      if (copy.value && copy.value === current) copy.selected = true;
+      areaSelect.appendChild(copy);
+    });
+  }
+
+  document.querySelectorAll('.js-point-city').forEach(function (citySelect) {
+    citySelect.addEventListener('change', function () {
+      var form = citySelect.closest('form');
+      var areaSelect = form && form.querySelector('.js-point-area');
+      if (areaSelect) areaSelect.value = '';
+      syncPointAreas(citySelect);
+    });
+    syncPointAreas(citySelect);
+  });
+</script>
+@endpush

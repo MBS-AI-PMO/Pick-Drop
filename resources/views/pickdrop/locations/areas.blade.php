@@ -7,6 +7,7 @@
     <h4 class="mb-1">Areas Management</h4>
     <p class="text-secondary mb-0">Select a city first, then manage only that city's areas</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'areas')" />
 </div>
 
 <div class="card mb-3">

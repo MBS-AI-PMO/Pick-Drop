@@ -7,6 +7,7 @@
     <h4 class="mb-1">Parent / Self Verifications (KYC)</h4>
     <p class="text-secondary mb-0">Review identity documents, then users add children or commute details</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'parent-self-verifications')" />
 </div>
 
 <div class="card mb-3">
@@ -62,6 +63,7 @@
           </tr>
         </thead>
         <tbody>
+          @php $listReturn = request()->fullUrl(); @endphp
           @forelse($verifications as $item)
             <tr>
               <td class="ps-4">{{ $verifications->firstItem() + $loop->index }}</td>
@@ -103,10 +105,10 @@
               </td>
               <td class="text-center">
                 <div class="action-btns">
-                  <a href="{{ route('parent-self-verifications.show', $item) }}" class="action-btn action-btn-view" title="View">
+                  <a href="{{ route('parent-self-verifications.show', ['parentSelfVerification' => $item, 'return' => $listReturn]) }}" class="action-btn action-btn-view" title="View">
                     <i data-lucide="eye"></i>
                   </a>
-                  <a href="{{ route('parent-self-verifications.edit', $item) }}" class="action-btn action-btn-edit" title="Edit">
+                  <a href="{{ route('parent-self-verifications.edit', ['parentSelfVerification' => $item, 'return' => $listReturn]) }}" class="action-btn action-btn-edit" title="Edit">
                     <i data-lucide="edit-2"></i>
                   </a>
                   <form action="{{ route('parent-self-verifications.destroy', $item) }}" method="POST"

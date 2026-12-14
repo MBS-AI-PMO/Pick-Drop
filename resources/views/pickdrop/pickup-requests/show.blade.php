@@ -165,7 +165,7 @@
           <div>
             <label class="text-muted small">Vehicle</label>
             <div class="fw-semibold">{{ $requestItem->vehicle?->name ?? '—' }}</div>
-            <small class="text-muted">{{ $requestItem->vehicle?->license_plate ?? $requestItem->vehicle?->category?->name ?? '—' }}</small>
+            <small class="text-muted">{{ $requestItem->vehicle?->category?->display_name ?? $requestItem->vehicle?->license_plate ?? '—' }}</small>
           </div>
         @else
           <p class="text-secondary mb-0">Waiting for a driver to accept this request.</p>

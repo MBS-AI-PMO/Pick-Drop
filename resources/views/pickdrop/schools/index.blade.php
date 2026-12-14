@@ -8,6 +8,7 @@
     <h4 class="mb-1">Institution Management</h4>
     <p class="text-secondary mb-0">Manage schools, colleges, universities, offices and other pickup destinations</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'schools')" />
 </div>
 
 {{-- Filters + Add Button (same pattern as Routes / Vehicles) --}}

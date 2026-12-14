@@ -7,15 +7,58 @@
     <h4 class="mb-1">Complaints</h4>
     <p class="text-secondary mb-0">Parent, self, and driver reports including delays</p>
   </div>
-  @if(($counts['all'] ?? 0) > 0)
-    <form action="{{ route('issues.clear') }}" method="POST" onsubmit="confirmDelete(event, this)">
-      @csrf
-      <button type="submit" class="btn btn-outline-danger">
-        <i data-lucide="trash-2" class="icon-xs"></i>
-        Clear all
-      </button>
-    </form>
-  @endif
+  <div class="d-flex gap-2">
+    <x-clear-all :action="route('issues.clear')" />
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addIssueTitleModal">
+      <i data-lucide="plus" class="icon-sm me-1"></i> Add issue title
+    </button>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h6 class="mb-1">Issue titles</h6>
+    <p class="text-secondary small mb-3">These titles are the choices in the parent and self app issue dropdown.</p>
+    @if($titles->isEmpty())
+      <p class="text-muted mb-0">No titles yet. Add one so the app dropdown is not empty.</p>
+    @else
+      <div class="d-flex flex-wrap gap-2">
+        @foreach($titles as $title)
+          <span class="badge bg-light text-dark border d-inline-flex align-items-center gap-2 py-2 px-3">
+            {{ $title->title }}
+            <form method="POST" action="{{ route('issues.titles.destroy', $title) }}" class="d-inline" onsubmit="return confirmAction(event, this, 'Remove this title from the app dropdown?')">
+              @csrf
+              @method('DELETE')
+              <button type="submit" class="btn btn-link btn-sm text-danger p-0 lh-1" title="Remove">×</button>
+            </form>
+          </span>
+        @endforeach
+      </div>
+    @endif
+  </div>
+</div>
+
+<div class="modal fade" id="addIssueTitleModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST" action="{{ route('issues.titles.store') }}">
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title">Add issue title</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Title</label>
+          <input type="text" name="title" class="form-control" value="{{ old('title') }}" required maxlength="120" placeholder="e.g. Driver is late">
+          <div class="form-text">This is the option parents see when they report an issue.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add title</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 
 <div class="row g-3 mb-3">

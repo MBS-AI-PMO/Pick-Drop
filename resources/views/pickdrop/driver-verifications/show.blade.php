@@ -44,6 +44,10 @@
             <label class="text-muted small">City</label>
             <div class="fw-semibold">{{ $verification->city?->name ?? '—' }}</div>
           </div>
+          <div class="col-md-6">
+            <label class="text-muted small">Service City</label>
+            <div class="fw-semibold">{{ $verification->user?->city?->name ?? '—' }}</div>
+          </div>
           <div class="col-12">
             <label class="text-muted small">Address</label>
             <div class="fw-semibold">{{ $verification->address }}</div>

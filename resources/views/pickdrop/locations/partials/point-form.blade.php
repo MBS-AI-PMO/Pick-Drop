@@ -10,7 +10,7 @@
   }
 @endphp
 <label class="form-label">City</label>
-<select name="city_id" class="form-select mb-3" required>
+<select name="city_id" class="form-select mb-3 js-point-city" required>
   <option value="">Select city</option>
   @foreach($cities as $city)
     <option value="{{ $city->id }}" @selected((int) old('city_id', $point?->city_id) === (int) $city->id)>{{ $city->name }}</option>
@@ -18,7 +18,7 @@
 </select>
 
 <label class="form-label">Area (optional)</label>
-<select name="area_id" class="form-select mb-3">
+<select name="area_id" class="form-select mb-3 js-point-area">
   <option value="">Any area</option>
   @foreach($areas as $area)
     <option value="{{ $area->id }}"
@@ -44,17 +44,6 @@
 
 <label class="form-label">Drop-off Point</label>
 <input type="text" name="drop_address" class="form-control mb-3" value="{{ old('drop_address', $dropAddress) }}" required placeholder="Drop-off address">
-
-<div class="row g-2 mb-3">
-  <div class="col-6">
-    <label class="form-label">Latitude</label>
-    <input type="number" step="any" name="latitude" class="form-control" value="{{ old('latitude', $point?->latitude) }}">
-  </div>
-  <div class="col-6">
-    <label class="form-label">Longitude</label>
-    <input type="number" step="any" name="longitude" class="form-control" value="{{ old('longitude', $point?->longitude) }}">
-  </div>
-</div>
 
 <label class="form-label">Status</label>
 <select name="status" class="form-select">

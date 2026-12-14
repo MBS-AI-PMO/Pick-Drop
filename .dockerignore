@@ -1,0 +1,30 @@
+.git
+.gitignore
+.idea
+.vscode
+.claude
+
+# built or installed inside the image
+vendor
+node_modules
+public/build
+public/hot
+public/storage
+
+# secrets and local runtime files
+.env
+.env.*
+!.env.docker.example
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/pail
+bootstrap/cache/*.php
+
+# not needed to run
+tests
+postman
+Dockerfile
+docker-compose.yml
+*.md

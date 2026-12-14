@@ -295,7 +295,7 @@
                 </span>
                 @if(! $admin->isSuperAdmin())
                   <button type="button" class="btn btn-sm btn-outline-primary" onclick='openEditAdminModal(@json($admin))'>Edit</button>
-                  <form action="{{ route('profile.admins.destroy', $admin) }}" method="POST" onsubmit="return confirm('Remove this admin?');">
+                  <form action="{{ route('profile.admins.destroy', $admin) }}" method="POST" onsubmit="return confirmAction(event, this, 'Remove this admin?');">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>

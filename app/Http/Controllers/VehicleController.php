@@ -31,7 +31,11 @@ class VehicleController extends Controller
             $vehicles = $query->paginate(AppPagination::PER_PAGE)->withQueryString();
 
             // Vehicle types with capacity
-            $types = VehicleCategory::select('id', 'vehicle_name', 'passenger_capacity')->get();
+            $types = VehicleCategory::query()
+                ->orderBy('vehicle_type')
+                ->orderBy('passenger_capacity')
+                ->orderBy('vehicle_name')
+                ->get(['id', 'vehicle_name', 'vehicle_type', 'passenger_capacity']);
 
             // Drivers
 $assignedDriverIds = Vehicle::whereNotNull('driver_id')

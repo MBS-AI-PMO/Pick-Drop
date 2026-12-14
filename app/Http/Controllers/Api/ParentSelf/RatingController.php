@@ -41,7 +41,7 @@ class RatingController extends BaseApiController
                 return $pickupRequest;
             }
 
-            if (!in_array($pickupRequest->status, ['dropped', 'completed'], true)) {
+            if (!in_array($pickupRequest->effectiveStatus(), ['dropped', 'completed'], true)) {
                 return $this->errorResponse('You can rate after the trip is dropped or completed.', 422);
             }
 

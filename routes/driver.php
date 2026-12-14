@@ -79,6 +79,9 @@ Route::prefix('driver')->group(function () {
         Route::get('rides/today',          [RideController::class, 'today'])->name('api.driver.rides.today');
         Route::get('rides',                [RideController::class, 'index'])->name('api.driver.rides.index');
         Route::post('rides/end',           [RideController::class, 'end'])->name('api.driver.rides.end');
+        Route::get('rides/{pickupRequest}/journey', [RideController::class, 'journey'])->name('api.driver.rides.journey');
+        Route::post('rides/{pickupRequest}/return/pickup', [RideController::class, 'returnPickup'])->name('api.driver.rides.return-pickup');
+        Route::post('rides/{pickupRequest}/return/drop', [RideController::class, 'returnDrop'])->name('api.driver.rides.return-drop');
         Route::post('rides/{pickupRequest}/start', [RideController::class, 'start'])->name('api.driver.rides.start');
         Route::post('rides/{pickupRequest}/arrive', [RideController::class, 'arrive'])->name('api.driver.rides.arrive');
         Route::post('rides/{pickupRequest}/not-going', [RideController::class, 'notGoing'])->name('api.driver.rides.not-going');

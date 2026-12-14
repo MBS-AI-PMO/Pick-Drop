@@ -50,3 +50,46 @@ function public_storage_url(?string $path): ?string
 
     return url('storage/'.$path);
 }
+
+/**
+ * Safe list URL from a return query, limited to that list's own filters.
+ */
+function list_return_url(string $routeName, array $allowed = ['search', 'status', 'page', 'type']): string
+{
+    $request = request();
+    $fallback = route($routeName);
+    $return = $request->input('return', $request->query('return'));
+
+    if (! is_string($return) || trim($return) === '') {
+        return $fallback;
+    }
+
+    $parts = parse_url(trim($return));
+    if (! is_array($parts)) {
+        return $fallback;
+    }
+
+    $index = parse_url($fallback) ?: [];
+    $indexHost = $index['host'] ?? $request->getHost();
+    $returnHost = $parts['host'] ?? $indexHost;
+    if (strcasecmp((string) $returnHost, (string) $indexHost) !== 0) {
+        return $fallback;
+    }
+
+    $indexPath = $index['path'] ?? '';
+    $returnPath = $parts['path'] ?? '';
+    if ($returnPath !== $indexPath) {
+        return $fallback;
+    }
+
+    $query = [];
+    if (! empty($parts['query'])) {
+        parse_str($parts['query'], $query);
+    }
+
+    $allowedQuery = array_intersect_key($query, array_flip($allowed));
+
+    return $allowedQuery === []
+        ? $fallback
+        : route($routeName, $allowedQuery);
+}

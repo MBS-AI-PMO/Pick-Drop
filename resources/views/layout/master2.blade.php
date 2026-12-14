@@ -58,26 +58,26 @@ License: You must have a valid license to legally use this template for your pro
       }
 
       .auth-page {
-        width: calc(100vw - 32px) !important;
-        max-width: calc(100vw - 32px);
+        width: 100% !important;
+        max-width: 100%;
         min-width: 0;
       }
 
       .auth-page > [class*="col-"] {
-        width: calc(100vw - 32px);
-        max-width: calc(100vw - 32px);
+        width: 100%;
+        max-width: 100%;
         min-width: 0;
         padding-left: 0;
         padding-right: 0;
       }
 
       .auth-page .auth-card {
-        width: calc(100vw - 32px);
-        max-width: calc(100vw - 32px);
+        width: 100%;
+        max-width: 100%;
       }
 
       .auth-page .auth-form-wrapper {
-        padding: 2rem 1.25rem;
+        padding: 1.75rem 1.15rem;
       }
 
       .auth-page .input-group,

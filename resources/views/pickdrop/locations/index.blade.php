@@ -8,6 +8,7 @@
     <h4 class="mb-1">Cities Management</h4>
     <p class="text-secondary mb-0">Manage cities and their core coordinates</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'cities')" />
 </div>
 
 {{-- Filters + Add City Button --}}

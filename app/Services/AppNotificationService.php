@@ -304,6 +304,16 @@ class AppNotificationService
                 'parent_body' => 'Your child has been dropped off.',
                 'driver_body' => 'Drop-off marked as completed for this request.',
             ],
+            'return_picked_up' => [
+                'title' => 'Student picked up for return',
+                'parent_body' => 'Your child has been picked up for the ride back home.',
+                'driver_body' => 'Return pickup marked as completed for this request.',
+            ],
+            'return_dropped' => [
+                'title' => 'Student dropped off',
+                'parent_body' => 'Your child has been dropped off on the way back.',
+                'driver_body' => 'Return drop-off marked as completed for this request.',
+            ],
             'completed' => [
                 'title' => 'Trip completed',
                 'parent_body' => 'The pickup trip has been completed.',
@@ -318,13 +328,16 @@ class AppNotificationService
         $info = $messages[$status];
         $data = $this->requestData($pickupRequest, ['status' => $status]);
 
-        $this->notify(
-            (int) $pickupRequest->parent_id,
-            'pickup_request_status',
-            $info['title'],
-            $info['parent_body'],
-            $data
-        );
+        // Parents only get pickup / drop updates; the day-complete note is for the driver and admin.
+        if ($status !== 'completed') {
+            $this->notify(
+                (int) $pickupRequest->parent_id,
+                'pickup_request_status',
+                $info['title'],
+                $info['parent_body'],
+                $data
+            );
+        }
 
         if ($pickupRequest->driver_id) {
             $this->notify(
@@ -345,14 +358,6 @@ class AppNotificationService
                     $pickupRequest->requesterName()
                 ),
                 'success'
-            );
-
-            $this->notify(
-                (int) $pickupRequest->parent_id,
-                'rating_requested',
-                'Rate your driver',
-                'Please rate this trip. Your feedback helps keep rides safe.',
-                $this->requestData($pickupRequest)
             );
 
             if ($pickupRequest->driver_id) {

@@ -433,9 +433,14 @@
         });
     });
 
+    window.pdNotificationDismiss = true;
     notifyRoot.addEventListener('submit', function (event) {
       var form = event.target.closest('.js-notification-dismiss');
       if (!form || !notifyRoot.contains(form)) {
+        return;
+      }
+
+      if (form.dataset.deleteConfirmed !== '1') {
         return;
       }
 

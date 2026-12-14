@@ -795,6 +795,19 @@ Author: PickDrop Team
     nav.sidebar.pd-sidebar .sidebar-footer .nav-item-logout .nav-link:hover .link-icon {
         color: var(--pd-sb-accent) !important;
     }
+    nav.sidebar.pd-sidebar .sidebar-footer form,
+    .navbar .dropdown-menu form {
+        margin: 0;
+    }
+    nav.sidebar.pd-sidebar .sidebar-footer button.nav-link,
+    .navbar .dropdown-menu button.dropdown-item {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
     @media (min-width: 992px) {
         body.sidebar-folded nav.sidebar .pd-nav-eyebrow,
         body.sidebar-folded nav.sidebar .link-title,
@@ -1844,6 +1857,140 @@ Author: PickDrop Team
             transform: none !important;
         }
     }
+
+    /* Phones and small tablets. Desktop layout is unchanged. */
+    @media (max-width: 991.98px) {
+        .navbar {
+            width: 100% !important;
+            left: 0 !important;
+        }
+        .navbar .navbar-content {
+            width: 100% !important;
+            max-width: 100%;
+            min-width: 0;
+            padding-left: 12px;
+            padding-right: 12px;
+            gap: 8px;
+        }
+        .navbar .sidebar-toggler {
+            flex: 0 0 auto;
+            min-width: 40px;
+            min-height: 40px;
+            justify-content: center;
+        }
+        .main-wrapper,
+        .page-wrapper,
+        .page-wrapper .page-content {
+            width: 100% !important;
+            max-width: 100%;
+            margin-left: 0 !important;
+            min-width: 0;
+        }
+        .page-content img,
+        .page-content video,
+        .page-content canvas,
+        .page-content iframe {
+            max-width: 100%;
+        }
+        .page-content .row > [class*="col-"] {
+            min-width: 0;
+        }
+        .kyc-doc-grid,
+        .kyc-doc-grid--pair,
+        .charge-preview-grid,
+        .charge-chart-insight,
+        .charge-estimate-row {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    @media (max-width: 767.98px) {
+        .page-wrapper .page-content {
+            padding: 14px 12px 20px !important;
+        }
+        .page-content .grid-margin {
+            gap: 10px;
+        }
+        .page-content .grid-margin > .d-flex,
+        .page-content .card-header.d-flex,
+        .page-content .card-header > .d-flex {
+            width: 100%;
+            flex-wrap: wrap !important;
+            gap: 8px;
+        }
+        .page-content .grid-margin > .d-flex > .btn,
+        .page-content .grid-margin > .d-flex > a.btn,
+        .page-content .grid-margin > .d-flex > button,
+        .page-content .grid-margin > .d-flex > form {
+            flex: 1 1 calc(50% - 8px);
+            min-width: min(100%, 9.5rem);
+        }
+        .page-content .grid-margin > .d-flex > form {
+            display: flex;
+        }
+        .page-content .grid-margin > .d-flex > form > .btn,
+        .page-content .grid-margin > .d-flex > .btn,
+        .page-content .grid-margin > .d-flex > a.btn {
+            width: 100%;
+            justify-content: center;
+        }
+        .page-content form .row > .col:not(:has(*)) {
+            display: none;
+        }
+        .page-content .card-header .btn,
+        .modal-footer {
+            flex-wrap: wrap;
+        }
+        .modal-footer .btn {
+            flex: 1 1 auto;
+        }
+        #fleetMap {
+            height: min(320px, 55vh) !important;
+        }
+        .pd-report-dates {
+            width: 100%;
+            margin-left: 0 !important;
+            flex-wrap: wrap !important;
+        }
+        .pd-date-input {
+            width: 100% !important;
+            flex: 1 1 100%;
+            min-width: 0;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .navbar .navbar-nav.pd-toolbar {
+            gap: 6px !important;
+            padding-left: 0;
+        }
+        .navbar .pd-profile {
+            padding-left: 0;
+            border-left: 0;
+        }
+        .modal-dialog {
+            width: calc(100vw - 1rem);
+            max-width: calc(100vw - 1rem);
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .kyc-doc-grid,
+        .kyc-doc-grid--pair,
+        .charge-preview-grid,
+        .charge-chart-insight,
+        .charge-estimate-row {
+            grid-template-columns: 1fr;
+        }
+        .page-content h4,
+        .grid-margin h4 {
+            font-size: 18px !important;
+            overflow-wrap: anywhere;
+        }
+        .page-content .grid-margin > .d-flex > .btn,
+        .page-content .grid-margin > .d-flex > a.btn,
+        .page-content .grid-margin > .d-flex > button,
+        .page-content .grid-margin > .d-flex > form {
+            flex-basis: 100%;
+        }
+    }
   </style>
 
   @stack('style')
@@ -1883,9 +2030,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             'area': "{{ route('locations.areas.index') }}",
             'areas': "{{ route('locations.areas.index') }}",
-
-            'route': "{{ route('routes.index') }}",
-            'routes': "{{ route('routes.index') }}",
 
             'charges': "{{ route('charges.index') }}",
 
@@ -1990,6 +2134,96 @@ document.addEventListener('DOMContentLoaded', function () {
             if (result.isConfirmed) form.submit();
         });
     }
+
+    function confirmAction(event, source, message) {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        var form = null;
+        if (source) {
+            form = source.tagName === 'FORM' ? source : (source.form || (source.closest ? source.closest('form') : null));
+        }
+        if (form && typeof form.checkValidity === 'function' && !form.checkValidity()) {
+            form.reportValidity();
+            return false;
+        }
+        Swal.fire({
+            title: message || 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#1f4e79',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'OK',
+            cancelButtonText: 'Cancel',
+            scrollbarPadding: false,
+            customClass: { popup: 'rounded-4' }
+        }).then(function (result) {
+            if (result.isConfirmed && form) form.submit();
+        });
+        return false;
+    }
+
+    function confirmClearAll(event, form) {
+        event.preventDefault();
+        event.stopPropagation();
+        Swal.fire({
+            title: 'Are you sure you want to delete all records from this section?',
+            text: 'This action cannot be undone.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Confirm Delete',
+            cancelButtonText: 'Cancel',
+            focusCancel: true,
+            scrollbarPadding: false,
+            customClass: { popup: 'rounded-4' }
+        }).then(function (result) {
+            if (result && result.isConfirmed) {
+                form.dataset.deleteConfirmed = '1';
+                form.submit();
+            }
+        });
+    }
+
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!form || form.nodeName !== 'FORM') return;
+        if (form.dataset.deleteConfirmed === '1') return;
+        if (form.getAttribute('onsubmit')) return;
+
+        var spoof = form.querySelector('input[name="_method"]');
+        var method = spoof ? spoof.value : (form.getAttribute('method') || '');
+        var action = form.getAttribute('action') || '';
+        var isDelete = String(method).toUpperCase() === 'DELETE';
+        var isClear = /\/clear\/?$/.test(action);
+        if (!isDelete && !isClear) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+            scrollbarPadding: false,
+            customClass: { popup: 'rounded-4' }
+        }).then(function (result) {
+            if (!result || !result.isConfirmed) return;
+            form.dataset.deleteConfirmed = '1';
+            if (form.classList.contains('js-notification-dismiss') && window.pdNotificationDismiss) {
+                form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                return;
+            }
+            form.submit();
+        });
+    }, true);
     </script>
     <script>
     document.addEventListener("DOMContentLoaded", function () {

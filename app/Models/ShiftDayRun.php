@@ -30,6 +30,8 @@ class ShiftDayRun extends Model
         'ended_at',
         'ended_by',
         'emergency_locked',
+        'return_picked_at',
+        'return_dropped_at',
     ];
 
     protected function casts(): array
@@ -42,6 +44,8 @@ class ShiftDayRun extends Model
             'arrived_at' => 'datetime',
             'ended_at' => 'datetime',
             'emergency_locked' => 'boolean',
+            'return_picked_at' => 'datetime',
+            'return_dropped_at' => 'datetime',
         ];
     }
 
@@ -53,6 +57,18 @@ class ShiftDayRun extends Model
     public function stopLogs(): HasMany
     {
         return $this->hasMany(ShiftDayStopLog::class);
+    }
+
+    /**
+     * Return leg (school back home): pending, picked_up or dropped.
+     */
+    public function returnStatus(): string
+    {
+        if ($this->return_dropped_at) {
+            return 'dropped';
+        }
+
+        return $this->return_picked_at ? 'picked_up' : 'pending';
     }
 
     public function photoUrl(): ?string
@@ -79,6 +95,9 @@ class ShiftDayRun extends Model
             'ended_by' => $this->ended_by,
             'emergency_locked' => (bool) $this->emergency_locked,
             'arrival_notified_at' => $this->arrival_notified_at?->toIso8601String(),
+            'return_status' => $this->returnStatus(),
+            'return_picked_at' => $this->return_picked_at?->toIso8601String(),
+            'return_dropped_at' => $this->return_dropped_at?->toIso8601String(),
         ];
     }
 }

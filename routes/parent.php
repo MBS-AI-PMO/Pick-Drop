@@ -98,6 +98,7 @@ Route::prefix('parent')->group(function () {
         Route::get('trips/today-status', [TripController::class, 'todayStatus'])->name('api.parent.trips.today-status');
 
         // Issues
+        Route::get('issues/types', [IssueController::class, 'types'])->name('api.parent.issues.types');
         Route::get('issues', [IssueController::class, 'index'])->name('api.parent.issues.index');
         Route::post('issues', [IssueController::class, 'store'])->name('api.parent.issues.store');
 
@@ -197,6 +198,7 @@ Route::prefix('self')->group(function () {
         Route::get('trips/today-status', [TripController::class, 'todayStatus'])->name('api.self.trips.today-status');
 
         // Issues
+        Route::get('issues/types', [IssueController::class, 'types'])->name('api.self.issues.types');
         Route::get('issues', [IssueController::class, 'index'])->name('api.self.issues.index');
         Route::post('issues', [IssueController::class, 'store'])->name('api.self.issues.store');
 

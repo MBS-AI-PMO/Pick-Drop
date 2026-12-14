@@ -40,11 +40,40 @@ class ShiftDayService
             $run->update(['pickup_otp' => (string) random_int(1000, 9999)]);
         }
 
+        // A new day starts a fresh trip: yesterday's picked_up / dropped booking status must not carry over.
+        if ($run->wasRecentlyCreated && $day === now()->toDateString()) {
+            $this->resetCarriedOverStatus($request);
+        }
+
         if ($this->attendance->isOffDay($request, $day) && $run->status === ShiftDayRun::SCHEDULED) {
             $run->update(['status' => ShiftDayRun::SKIPPED]);
         }
 
         return $run->fresh();
+    }
+
+    /**
+     * Put a recurring shift back to "accepted" when its status is left over from a previous day.
+     */
+    public function resetCarriedOverStatus(PickupRequest $request): void
+    {
+        if (in_array($request->status, ['picked_up', 'dropped'], true)) {
+            $request->update(['status' => 'accepted']);
+        }
+    }
+
+    /**
+     * Midnight reset for every active shift that has no progressed run today.
+     */
+    public function resetDailyTripStatus(): int
+    {
+        return PickupRequest::query()
+            ->whereIn('status', ['picked_up', 'dropped'])
+            ->whereDoesntHave('dayRuns', function ($q) {
+                $q->whereDate('date', now()->toDateString())
+                    ->whereIn('status', [ShiftDayRun::PICKED_UP, ShiftDayRun::DROPPED, ShiftDayRun::COMPLETED]);
+            })
+            ->update(['status' => 'accepted']);
     }
 
     /**
@@ -146,12 +175,110 @@ class ShiftDayService
         }
 
         $run->save();
-        $this->syncDayStatus($run->fresh('stopLogs'), $request);
+        $this->syncDayStatus($run->fresh('stopLogs'), $request, null, false);
+        $this->notifyStopProgress($request, $action === 'drop' ? 'dropped' : 'picked_up');
 
         $stop->setAttribute('today_status', PickupRequestStop::STATUS_DONE);
         $stop->setAttribute('today_run', $run->fresh());
 
         return $stop->fresh(['area', 'pickupRequest.student', 'pickupRequest.parent', 'pickupRequest.city']);
+    }
+
+    /**
+     * Return leg state (school back home) for a round-trip shift.
+     *
+     * @return array{available: bool, status: string, pickup: ?array<string, mixed>, drop: ?array<string, mixed>}
+     */
+    public function returnLegState(PickupRequest $request, ShiftDayRun $run): array
+    {
+        $request->loadMissing('stops.area');
+        $outboundPickup = $request->stops->firstWhere('type', PickupRequestStop::TYPE_PICKUP);
+        $outboundDrop = $request->stops->firstWhere('type', PickupRequestStop::TYPE_DROP);
+        $applies = $request->tripMode() === PickupRequest::TRIP_ROUND
+            && $request->stops->count() === 2
+            && $outboundPickup && $outboundDrop;
+
+        if (! $applies) {
+            return ['available' => false, 'status' => 'not_applicable', 'pickup' => null, 'drop' => null];
+        }
+
+        // Return pickup = morning drop point, return drop = morning pickup point.
+        $returnPickup = $outboundDrop->toApiArray();
+        $returnPickup['type'] = PickupRequestStop::TYPE_PICKUP;
+        $returnPickup['leg'] = 'return';
+        $returnPickup['name'] = 'Return pickup';
+        $returnPickup['action'] = 'Pick up from ' . $outboundDrop->point . ' (return)';
+        $returnPickup['status'] = $run->return_picked_at ? PickupRequestStop::STATUS_DONE : PickupRequestStop::STATUS_PENDING;
+        $returnPickup['completed_at'] = $run->return_picked_at?->toIso8601String();
+
+        $returnDrop = $outboundPickup->toApiArray();
+        $returnDrop['type'] = PickupRequestStop::TYPE_DROP;
+        $returnDrop['leg'] = 'return';
+        $returnDrop['name'] = 'Return drop';
+        $returnDrop['action'] = 'Drop at ' . $outboundPickup->point . ' (return)';
+        $returnDrop['status'] = $run->return_dropped_at ? PickupRequestStop::STATUS_DONE : PickupRequestStop::STATUS_PENDING;
+        $returnDrop['completed_at'] = $run->return_dropped_at?->toIso8601String();
+
+        return [
+            'available' => in_array($run->status, [ShiftDayRun::DROPPED, ShiftDayRun::COMPLETED], true),
+            'status' => $run->returnStatus(),
+            'pickup' => $returnPickup,
+            'drop' => $returnDrop,
+        ];
+    }
+
+    public function markReturnPickup(PickupRequest $request, User $driver): ShiftDayRun
+    {
+        $run = $this->assertReturnLegOpen($request, $driver);
+
+        if ($run->return_picked_at) {
+            throw new RuntimeException('Return pickup is already marked for today.');
+        }
+
+        $run->return_picked_at = now();
+        $run->save();
+
+        app(AppNotificationService::class)->notifyPickupRequestStatus($request, 'return_picked_up');
+
+        return $run->fresh();
+    }
+
+    public function markReturnDrop(PickupRequest $request, User $driver): ShiftDayRun
+    {
+        $run = $this->assertReturnLegOpen($request, $driver);
+
+        if (! $run->return_picked_at) {
+            throw new RuntimeException('Pick up the passenger for the return trip first.');
+        }
+
+        if ($run->return_dropped_at) {
+            throw new RuntimeException('Return drop is already marked for today.');
+        }
+
+        $run->return_dropped_at = now();
+        $run->save();
+
+        app(AppNotificationService::class)->notifyPickupRequestStatus($request, 'return_dropped');
+
+        return $run->fresh();
+    }
+
+    private function assertReturnLegOpen(PickupRequest $request, User $driver): ShiftDayRun
+    {
+        $this->assertDriverCanOperate($request, $driver);
+
+        $run = $this->ensureToday($request);
+        $state = $this->returnLegState($request, $run);
+
+        if ($state['status'] === 'not_applicable') {
+            throw new RuntimeException('This shift has no return trip.');
+        }
+
+        if (! $state['available']) {
+            throw new RuntimeException('Finish the drop for the first leg before starting the return trip.');
+        }
+
+        return $run;
     }
 
     public function startTrip(PickupRequest $request, User $driver): ShiftDayRun
@@ -203,6 +330,7 @@ class ShiftDayService
         $run->arrived_at = $run->arrived_at ?: now();
         $run->save();
 
+        app(AttendanceService::class)->markPresent($request, $driver);
         app(AppNotificationService::class)->notifyPickupRequestStatus($request, 'arrived');
 
         return $run->fresh();
@@ -257,12 +385,13 @@ class ShiftDayService
             app(AttendanceService::class)->markPresent($request, $request->driver);
         }
 
-        $this->syncDayStatus($run->fresh('stopLogs'), $request, $stage);
+        $this->syncDayStatus($run->fresh('stopLogs'), $request, $stage, false);
+        $this->notifyStopProgress($request, $stage);
 
         return $run->fresh();
     }
 
-    public function syncDayStatus(ShiftDayRun $run, PickupRequest $request, ?string $forced = null): void
+    public function syncDayStatus(ShiftDayRun $run, PickupRequest $request, ?string $forced = null, bool $notify = true): void
     {
         $request->loadMissing('stops');
         $logs = $run->stopLogs->keyBy('pickup_request_stop_id');
@@ -308,14 +437,36 @@ class ShiftDayService
             }
         }
 
-        $notify = match ($run->status) {
+        if (! $notify) {
+            return;
+        }
+
+        $status = match ($run->status) {
             ShiftDayRun::PICKED_UP => 'picked_up',
             ShiftDayRun::DROPPED, ShiftDayRun::COMPLETED => $run->status === ShiftDayRun::COMPLETED ? 'completed' : 'dropped',
             default => null,
         };
 
-        if ($notify) {
-            app(AppNotificationService::class)->notifyPickupRequestStatus($request, $notify);
+        if ($status) {
+            app(AppNotificationService::class)->notifyPickupRequestStatus($request, $status);
+        }
+    }
+
+    /**
+     * Tell the parent about the stop that was just marked (picked up / dropped),
+     * then about trip completion when that stop finished the day's run.
+     */
+    private function notifyStopProgress(PickupRequest $request, string $stage): void
+    {
+        $notifications = app(AppNotificationService::class);
+
+        if (in_array($stage, ['picked_up', 'dropped'], true)) {
+            $notifications->notifyPickupRequestStatus($request, $stage);
+        }
+
+        $run = $this->ensureToday($request);
+        if ($run->status === ShiftDayRun::COMPLETED || $stage === 'completed') {
+            $notifications->notifyPickupRequestStatus($request, 'completed');
         }
     }
 

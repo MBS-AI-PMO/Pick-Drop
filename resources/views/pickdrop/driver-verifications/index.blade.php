@@ -7,6 +7,7 @@
     <h4 class="mb-1">Driver Verifications (KYC)</h4>
     <p class="text-secondary mb-0">Review and approve driver identity documents</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'driver-verifications')" />
 </div>
 
 <div class="card mb-3">

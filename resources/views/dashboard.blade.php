@@ -428,7 +428,6 @@
           </li>
         @endforelse
       </ol>
-      <a href="{{ route('routes.index') }}" class="dsh-card__foot">View all routes</a>
     </section>
   </div>
 
@@ -987,9 +986,10 @@
   }
   @media (max-width: 991px) {
     .dsh-grid--8-4, .dsh-grid--3 { grid-template-columns: minmax(0, 1fr); }
-    .dsh-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .dsh-stat:nth-child(3) { border-left: 1px solid var(--line); }
-    .dsh-stat:nth-child(n+3) { border-top: 0; }
+    .dsh-kpis, .dsh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dsh-stat:nth-child(3) { border-left: 0; }
+    .dsh-stat:nth-child(odd) { border-left: 0; }
+    .dsh-stat:nth-child(n+3) { border-top: 1px solid var(--line); }
   }
   @media (max-width: 767px) {
     .dsh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

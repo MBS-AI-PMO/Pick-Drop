@@ -7,15 +7,7 @@
     <h4 class="mb-1">SOS alerts</h4>
     <p class="text-secondary mb-0">Emergency reports from parents, self users, and drivers</p>
   </div>
-  @if(($counts['all'] ?? 0) > 0)
-    <form action="{{ route('sos.clear') }}" method="POST">
-      @csrf
-      <button type="submit" class="btn btn-outline-danger">
-        <i data-lucide="trash-2" class="icon-xs"></i>
-        Clear all
-      </button>
-    </form>
-  @endif
+  <x-clear-all :action="route('sos.clear')" />
 </div>
 
 <div class="row g-3 mb-3">

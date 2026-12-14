@@ -8,6 +8,11 @@
     <h4 class="mb-1">User Management</h4>
     <p class="text-secondary mb-0">Manage all system users</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'users')">
+    @if(request('role'))
+      <input type="hidden" name="role" value="{{ request('role') }}">
+    @endif
+  </x-clear-all>
 </div>
 
 {{-- Filters + Add Button --}}
@@ -367,7 +372,7 @@
       </div>
       <div class="modal-footer">
         <form id="verifyUserForm" method="POST" class="d-none"
-              onsubmit="return confirm('Mark this user as verified?')">
+              onsubmit="return confirmAction(event, this, 'Mark this user as verified?')">
           @csrf
           <button type="submit" class="btn btn-primary">Verify</button>
         </form>
@@ -484,8 +489,8 @@
     if (editVerifyForm) {
       editVerifyForm.classList.toggle('d-none', !user.can_verify);
       editVerifyForm.action = userUpdateBase + '/' + user.id + '/verify';
-      editVerifyForm.onsubmit = function () {
-        return confirm('Mark ' + (user.name || 'this user') + ' as verified?');
+      editVerifyForm.onsubmit = function (event) {
+        return confirmAction(event, editVerifyForm, 'Mark ' + (user.name || 'this user') + ' as verified?');
       };
     }
     editModal.show();

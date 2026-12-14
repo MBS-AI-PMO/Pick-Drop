@@ -110,6 +110,87 @@ class RideController extends BaseApiController
         }
     }
 
+    /**
+     * One passenger's journey for today: pickup + drop locations, per-stop status and the next action.
+     */
+    public function journey(Request $request, PickupRequest $pickupRequest): JsonResponse
+    {
+        try {
+            $driver = $request->user();
+            $denied = $this->denyUnlessDriverReady($driver);
+            if ($denied) {
+                return $denied;
+            }
+
+            $day = app(ShiftDayService::class);
+            $stops = $day->todayStopsForDriver($driver)
+                ->where('pickup_request_id', $pickupRequest->id)
+                ->sortBy('sequence')
+                ->values();
+
+            if ($stops->isEmpty()) {
+                return $this->errorResponse('This passenger is not assigned to you today.', 404);
+            }
+
+            $progress = $day->passengerProgress($stops);
+            $pickup = $stops->firstWhere('type', PickupRequestStop::TYPE_PICKUP);
+            $drop = $stops->firstWhere('type', PickupRequestStop::TYPE_DROP);
+            $todayRun = $stops->first()?->getAttribute('today_run');
+            $isOpen = fn (?PickupRequestStop $stop) => $stop
+                && ($stop->getAttribute('today_status') ?: PickupRequestStop::STATUS_PENDING) === PickupRequestStop::STATUS_PENDING;
+
+            $nextAction = match (true) {
+                $progress['passenger_status'] === 'not_going' => 'not_going',
+                $progress['passenger_status'] === 'dropped' => 'done',
+                ! $todayRun || ! $todayRun->started_at => 'start',
+                $isOpen($pickup) => 'pickup',
+                $isOpen($drop) => 'drop',
+                default => 'done',
+            };
+
+            $returnLeg = $day->returnLegState($pickupRequest, $todayRun ?? $day->ensureToday($pickupRequest));
+            if ($nextAction === 'done' && $returnLeg['available']) {
+                $nextAction = match ($returnLeg['status']) {
+                    'pending' => 'return_pickup',
+                    'picked_up' => 'return_drop',
+                    default => 'done',
+                };
+            }
+
+            $student = $pickupRequest->student;
+            $stopPayload = fn (?PickupRequestStop $stop) => $stop?->toApiArray();
+
+            return $this->successResponse([
+                'pickup_request_id' => $pickupRequest->id,
+                'passenger' => [
+                    'name' => $student?->name ?: $pickupRequest->requesterName(),
+                    'phone' => $pickupRequest->parent?->phone,
+                    'school' => $student?->school_name,
+                ],
+                'passenger_status' => $progress['passenger_status'],
+                'not_going_reason' => $progress['not_going_reason'],
+                'can_mark_not_going' => $progress['can_mark_not_going'],
+                'next_action' => $nextAction,
+                'pickup' => $stopPayload($pickup),
+                'drop' => $stopPayload($drop),
+                'return_leg' => $returnLeg,
+                'stops' => $stops->map(fn (PickupRequestStop $stop) => $stop->toApiArray())->all(),
+                'today' => $todayRun?->toApiArray(false),
+                'actions' => [
+                    'start' => ['method' => 'POST', 'url' => route('api.driver.rides.start', $pickupRequest)],
+                    'arrive' => ['method' => 'POST', 'url' => route('api.driver.rides.arrive', $pickupRequest)],
+                    'pickup' => $pickup ? ['method' => 'POST', 'url' => route('api.driver.rides.pickup', $pickup->id)] : null,
+                    'drop' => $drop ? ['method' => 'POST', 'url' => route('api.driver.rides.drop', $drop->id)] : null,
+                    'return_pickup' => ['method' => 'POST', 'url' => route('api.driver.rides.return-pickup', $pickupRequest)],
+                    'return_drop' => ['method' => 'POST', 'url' => route('api.driver.rides.return-drop', $pickupRequest)],
+                    'not_going' => ['method' => 'POST', 'url' => route('api.driver.rides.not-going', $pickupRequest)],
+                ],
+            ], 'Passenger journey');
+        } catch (Throwable $e) {
+            return $this->handleException($e, 'Unable to fetch passenger journey');
+        }
+    }
+
     public function markPickup(Request $request, int $rideId): JsonResponse
     {
         return $this->markStop($request, $rideId, 'pickup');
@@ -197,6 +278,42 @@ class RideController extends BaseApiController
             return $this->errorResponse($e->getMessage(), 422);
         } catch (Throwable $e) {
             return $this->handleException($e, 'Unable to mark passenger');
+        }
+    }
+
+    public function returnPickup(Request $request, PickupRequest $pickupRequest): JsonResponse
+    {
+        return $this->markReturnLeg($request, $pickupRequest, 'pickup');
+    }
+
+    public function returnDrop(Request $request, PickupRequest $pickupRequest): JsonResponse
+    {
+        return $this->markReturnLeg($request, $pickupRequest, 'drop');
+    }
+
+    private function markReturnLeg(Request $request, PickupRequest $pickupRequest, string $action): JsonResponse
+    {
+        try {
+            $driver = $request->user();
+            $denied = $this->denyUnlessDriverReady($driver);
+            if ($denied) {
+                return $denied;
+            }
+
+            $day = app(ShiftDayService::class);
+            $run = $action === 'drop'
+                ? $day->markReturnDrop($pickupRequest, $driver)
+                : $day->markReturnPickup($pickupRequest, $driver);
+
+            return $this->successResponse([
+                'today' => $run->toApiArray(false),
+                'return_leg' => $day->returnLegState($pickupRequest, $run),
+                'request' => $pickupRequest->fresh(['parent', 'student', 'city', 'area', 'dropArea', 'stops.area'])?->toApiArray('driver'),
+            ], $action === 'drop' ? 'Return drop marked as done' : 'Return pickup marked as done');
+        } catch (RuntimeException $e) {
+            return $this->errorResponse($e->getMessage(), 422);
+        } catch (Throwable $e) {
+            return $this->handleException($e, 'Unable to mark return ' . $action);
         }
     }
 

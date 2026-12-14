@@ -8,7 +8,6 @@
   $vehiclesOpen = request()->is('vehicles*') || request()->is('vehicle-categories*');
   $operationsOpen = request()->is('pickup-requests*')
     || request()->is('fleet*')
-    || request()->is('routes*')
     || request()->is('schools*');
   $paymentsOpen = request()->is('payments*')
     || request()->is('driver-payments*')
@@ -100,11 +99,6 @@
                 <span class="link-title">Manage Areas</span>
               </a>
             </li>
-            <li class="nav-item">
-              <a href="{{ route('locations.points.index') }}" class="nav-link {{ request()->is('locations/points') ? 'active' : '' }}">
-                <span class="link-title">Pickup / Drop points</span>
-              </a>
-            </li>
           </ul>
         </div>
       </li>
@@ -153,9 +147,6 @@
             </li>
             <li class="nav-item {{ active_class(['fleet', 'fleet/*']) }}">
               <a href="{{ route('fleet.live.index') }}" class="nav-link"><span class="link-title">Live fleet</span></a>
-            </li>
-            <li class="nav-item {{ active_class(['routes', 'routes/*']) }}">
-              <a href="{{ route('routes.index') }}" class="nav-link"><span class="link-title">Routes</span></a>
             </li>
             @if(institutions_visible())
             <li class="nav-item {{ active_class(['schools', 'schools/*']) }}">
@@ -229,10 +220,13 @@
         </a>
       </li>
       <li class="nav-item nav-item-logout">
-        <a href="{{ route('login') }}" class="nav-link">
-          <i class="link-icon" data-lucide="log-out"></i>
-          <span class="link-title">Logout</span>
-        </a>
+        <form method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button type="submit" class="nav-link">
+            <i class="link-icon" data-lucide="log-out"></i>
+            <span class="link-title">Logout</span>
+          </button>
+        </form>
       </li>
     </ul>
   </div>

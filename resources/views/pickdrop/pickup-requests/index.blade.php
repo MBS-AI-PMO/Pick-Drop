@@ -17,15 +17,7 @@
         </button>
       </form>
     @endif
-    @if(($counts['all'] ?? 0) > 0)
-      <form action="{{ route('pickup-requests.clear') }}" method="POST" onsubmit="confirmClearRequests(event, this)">
-        @csrf
-        <button type="submit" class="btn btn-outline-danger">
-          <i data-lucide="trash-2" class="icon-xs"></i>
-          Clear all
-        </button>
-      </form>
-    @endif
+    <x-clear-all :action="route('pickup-requests.clear')" />
   </div>
 </div>
 

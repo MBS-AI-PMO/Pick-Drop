@@ -32,6 +32,7 @@ class ShiftOpsService
             'auto_renewed' => $this->processAutoRenewals(),
             'absents' => $this->markAbsents(),
             'cover_refunds' => app(CoverService::class)->closeUnfilledAndRefund(),
+            'daily_reset' => app(ShiftDayService::class)->resetDailyTripStatus(),
             'ended_shifts' => $this->completeEndedShifts(),
             'expiring_docs' => $this->notifyExpiringDocuments(),
         ];

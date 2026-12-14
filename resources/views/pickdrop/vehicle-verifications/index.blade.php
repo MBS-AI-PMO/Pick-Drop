@@ -7,6 +7,7 @@
     <h4 class="mb-1">Vehicle Verifications</h4>
     <p class="text-secondary mb-0">Review driver vehicle documents and approval requests</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'vehicle-verifications')" />
 </div>
 
 <div class="card mb-3">
@@ -54,6 +55,7 @@
           </tr>
         </thead>
         <tbody>
+          @php $listReturn = request()->fullUrl(); @endphp
           @forelse($verifications as $item)
             <tr>
               <td class="ps-4">{{ $verifications->firstItem() + $loop->index }}</td>
@@ -63,7 +65,7 @@
               </td>
               <td>
                 <div class="fw-semibold">{{ $item->vehicle_name }}</div>
-                <small class="text-muted">{{ $item->category?->vehicle_name ?? 'No category' }}</small>
+                <small class="text-muted">{{ $item->category?->display_name ?? 'No category' }}</small>
               </td>
               <td><code>{{ $item->license_plate }}</code></td>
               <td>{{ $item->owner_name }}</td>
@@ -79,10 +81,10 @@
               </td>
               <td class="text-center">
                 <div class="action-btns">
-                  <a href="{{ route('vehicle-verifications.show', $item) }}" class="action-btn action-btn-view" title="View">
+                  <a href="{{ route('vehicle-verifications.show', ['vehicleVerification' => $item, 'return' => $listReturn]) }}" class="action-btn action-btn-view" title="View">
                     <i data-lucide="eye"></i>
                   </a>
-                  <a href="{{ route('vehicle-verifications.edit', $item) }}" class="action-btn action-btn-edit" title="Edit">
+                  <a href="{{ route('vehicle-verifications.edit', ['vehicleVerification' => $item, 'return' => $listReturn]) }}" class="action-btn action-btn-edit" title="Edit">
                     <i data-lucide="edit-2"></i>
                   </a>
                   <form action="{{ route('vehicle-verifications.destroy', $item) }}" method="POST"

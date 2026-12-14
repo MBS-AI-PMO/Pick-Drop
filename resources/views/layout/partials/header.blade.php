@@ -51,9 +51,10 @@
               <h6 class="notification-dropdown__title mb-0">Notifications</h6>
               <span class="notification-count-badge" @if($unreadNotificationsCount < 1) hidden @endif>{{ $unreadNotificationsCount }} new</span>
             </div>
-            <a href="{{ route('notifications.clear') }}" class="notification-clear-link" @if($notifications->isEmpty()) hidden @endif>
-              Clear all
-            </a>
+            <form action="{{ route('notifications.clear') }}" method="POST" class="d-inline" onsubmit="confirmClearAll(event, this)" @if($notifications->isEmpty()) hidden @endif>
+              @csrf
+              <button type="submit" class="notification-clear-link border-0 bg-transparent">Clear All</button>
+            </form>
           </div>
 
           <div class="notification-dropdown__body">
@@ -151,10 +152,13 @@
               </a>
             </li>
             <li>
-              <a href="{{ route('login') }}" class="dropdown-item py-2 text-body ms-0">
-                <i class="me-2 icon-md" data-lucide="log-out"></i>
-                <span>Log Out</span>
-              </a>
+              <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="dropdown-item py-2 text-body ms-0">
+                  <i class="me-2 icon-md" data-lucide="log-out"></i>
+                  <span>Log Out</span>
+                </button>
+              </form>
             </li>
           </ul>
         </div>

@@ -52,23 +52,29 @@ class VehicleVerificationController extends Controller
         }
     }
 
-    public function show(DriverVehicleVerification $vehicleVerification)
+    public function show(Request $request, DriverVehicleVerification $vehicleVerification)
     {
         $vehicleVerification->load(['user', 'category', 'reviewer']);
 
         return view('pickdrop.vehicle-verifications.show', [
             'verification' => $vehicleVerification,
+            'listUrl' => list_return_url('vehicle-verifications.index', ['search', 'status', 'page']),
         ]);
     }
 
-    public function edit(DriverVehicleVerification $vehicleVerification)
+    public function edit(Request $request, DriverVehicleVerification $vehicleVerification)
     {
         $vehicleVerification->load(['user', 'category']);
-        $categories = VehicleCategory::orderBy('vehicle_name')->get(['id', 'vehicle_name']);
+        $categories = VehicleCategory::query()
+            ->orderBy('vehicle_type')
+            ->orderBy('passenger_capacity')
+            ->orderBy('vehicle_name')
+            ->get(['id', 'vehicle_name', 'vehicle_type', 'passenger_capacity']);
 
         return view('pickdrop.vehicle-verifications.edit', [
             'verification' => $vehicleVerification,
             'categories' => $categories,
+            'listUrl' => list_return_url('vehicle-verifications.index', ['search', 'status', 'page']),
         ]);
     }
 
@@ -183,7 +189,10 @@ class VehicleVerificationController extends Controller
             $this->notifyStatusChange($vehicleVerification, $status, $previousStatus);
 
             return redirect()
-                ->route('vehicle-verifications.show', $vehicleVerification)
+                ->route('vehicle-verifications.edit', array_filter([
+                    'vehicleVerification' => $vehicleVerification->getKey(),
+                    'return' => $request->input('return'),
+                ], fn ($value) => $value !== null && $value !== ''))
                 ->with('success', 'Vehicle verification status updated successfully.');
         } catch (\Throwable $e) {
             Log::error('Failed to update vehicle verification status', [
