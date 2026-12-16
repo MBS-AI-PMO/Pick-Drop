@@ -447,7 +447,7 @@ body {
         </div>
         <div class="col-md-7 ps-md-0 auth-form-col">
           <div class="auth-form-wrapper">
-            <a href="{{ url('/') }}" class="brand-logo">Pick<span>Drop</span></a>
+            <a href="{{ url('/') }}" class="brand-logo">@if($portal->logoUrl())<img src="{{ $portal->logoUrl() }}" alt="{{ $portal->portalName() }}" style="max-height:52px; max-width:100%;">@elseif($portal->portalName() === 'PickDrop')Pick<span>Drop</span>@else{{ $portal->portalName() }}@endif</a>
             <p class="auth-subtitle">Welcome back! Log in to your account.</p>
 
             <form class="forms-sample" method="POST" action="{{ route('auth.login.submit') }}">
@@ -515,6 +515,11 @@ body {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
                     Log In
               </button>
+              <p class="small text-center mt-3 mb-0" style="color:#4b5262;">
+                By logging in you agree to our
+                <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener">Terms &amp; Conditions</a> and
+                <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener">Privacy Policy</a>.
+              </p>
             </form>
 
             <div class="auth-divider">or continue with</div>
@@ -560,23 +565,23 @@ document.addEventListener("DOMContentLoaded", function () {
         Swal.fire({
             icon: 'success',
             title: 'Welcome Back!',
-            text: '{!! session('success') !!}',
+            toast: true,
+            position: 'top',
             timer: 2000,
             showConfirmButton: false,
-            scrollbarPadding: false,
-            customClass: { popup: 'rounded-4' }
+            customClass: { popup: 'pd-toast pd-toast-login' }
         });
     @endif
 
     @if(session('error'))
         Swal.fire({
             icon: 'error',
-            title: 'Error!',
-            text: '{{ session('error') }}',
+            title: @json((string) session('error')),
+            toast: true,
+            position: 'top',
             timer: 3000,
             showConfirmButton: false,
-            scrollbarPadding: false,
-            customClass: { popup: 'rounded-4' }
+            customClass: { popup: 'pd-toast pd-toast-login' }
         });
     @endif
 

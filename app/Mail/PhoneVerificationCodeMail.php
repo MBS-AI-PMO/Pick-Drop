@@ -24,19 +24,17 @@ class PhoneVerificationCodeMail extends Mailable
     {
         return new Envelope(
             from: $this->pickDropFrom(),
-            subject: 'Verify Your Phone Number'
+            subject: $this->templateSubject('phone-verification-code', $this->vars())
         );
     }
 
     public function content(): Content
     {
-        return new Content(
-            view: 'mail.phone-verification-code',
-            with: [
-                'code' => $this->code,
-                'userName' => $this->userName,
-                'phone' => $this->phone,
-            ],
-        );
+        return $this->templateContent('phone-verification-code', $this->vars());
+    }
+
+    private function vars(): array
+    {
+        return ['name' => $this->userName, 'code' => $this->code, 'phone' => $this->phone];
     }
 }

@@ -3,10 +3,12 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
   <div>
-    <h4 class="mb-1">Platform settings</h4>
+    <h4 class="mb-1">Settings</h4>
     <p class="text-secondary mb-0">SMS, push, JazzCash / EasyPaisa, cancellation, geofence, referral</p>
   </div>
 </div>
+
+@include('pickdrop.settings.partials-tabs')
 
 <form method="POST" action="{{ route('platform-settings.update') }}">
   @csrf

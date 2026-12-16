@@ -7,6 +7,8 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
+use App\Models\PlatformSetting;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\DynamicComponent;
 
@@ -38,7 +40,27 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
-        Mail::alwaysFrom((string) config('mail.from.address'), 'PickDrop');
+        // Mail settings saved in the admin panel override .env when enabled.
+        try {
+            PlatformSetting::current()->applyMailConfig();
+        } catch (\Throwable $e) {
+            // platform_settings not migrated yet; keep the .env mail config.
+        }
+
+        Mail::alwaysFrom((string) config('mail.from.address'), (string) config('mail.from.name', 'PickDrop'));
+
+        // Portal branding (name, logo, favicon, contact) for the layouts and the login page.
+        View::composer(['layout.*', 'pages.auth.*', 'legal.*'], function ($view) {
+            static $portal = null;
+            if ($portal === null) {
+                try {
+                    $portal = PlatformSetting::current();
+                } catch (\Throwable $e) {
+                    $portal = new PlatformSetting();
+                }
+            }
+            $view->with('portal', $portal);
+        });
 
         // Tunnels (ngrok, Cloudflare) terminate TLS in front of Apache, and the
         // public hostname changes whenever the tunnel restarts. APP_URL is often

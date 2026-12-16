@@ -56,6 +56,34 @@ class ProfileController extends Controller
         }
     }
 
+    public function updateAvatar(Request $request)
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $user = Auth::user();
+        $path = \App\Services\ImageShrinker::store($request->file('avatar'), 'avatars', null, 'public', 512);
+
+        if ($user->avatar) {
+            Storage::disk('public')->delete($user->avatar);
+        }
+        $user->update(['avatar' => $path]);
+
+        return redirect()->route('general.profile')->with('success', 'Profile photo updated.');
+    }
+
+    public function removeAvatar()
+    {
+        $user = Auth::user();
+        if ($user->avatar) {
+            Storage::disk('public')->delete($user->avatar);
+            $user->update(['avatar' => null]);
+        }
+
+        return redirect()->route('general.profile')->with('success', 'Profile photo removed.');
+    }
+
     public function updatePassword(Request $request)
     {
         $request->validate([

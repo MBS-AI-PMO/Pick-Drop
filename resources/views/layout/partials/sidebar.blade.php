@@ -16,8 +16,14 @@
 @endphp
 <nav class="sidebar pd-sidebar">
   <div class="sidebar-header">
-    <a href="{{ route('dashboard') }}" class="pd-brand" aria-label="PickDrop">
-      <span class="pd-brand__text">Pick<span>Drop</span></span>
+    <a href="{{ route('dashboard') }}" class="pd-brand" aria-label="{{ $portal->portalName() }}">
+      @if($portal->logoUrl())
+        <img src="{{ $portal->logoUrl() }}" alt="{{ $portal->portalName() }}" style="max-height:34px; max-width:160px;">
+      @elseif($portal->portalName() === 'PickDrop')
+        <span class="pd-brand__text">Pick<span>Drop</span></span>
+      @else
+        <span class="pd-brand__text">{{ $portal->portalName() }}</span>
+      @endif
     </a>
     <div class="sidebar-toggler not-active" aria-label="Toggle sidebar">
       <span></span>
@@ -213,8 +219,8 @@
 
   <div class="sidebar-footer">
     <ul class="nav pd-footer-nav">
-      <li class="nav-item {{ active_class(['platform-settings', 'platform-settings/*']) }}">
-        <a href="{{ route('platform-settings.edit') }}" class="nav-link">
+      <li class="nav-item {{ active_class(['portal-settings', 'portal-settings/*', 'mail-settings', 'mail-settings/*', 'email-templates', 'email-templates/*', 'data-requests', 'data-requests/*', 'platform-settings', 'platform-settings/*']) }}">
+        <a href="{{ route('portal-settings.edit') }}" class="nav-link">
           <i class="link-icon" data-lucide="settings"></i>
           <span class="link-title">Settings</span>
         </a>

@@ -2,8 +2,8 @@
   <div class="navbar-content">
 
     <div class="logo-mini-wrapper">
-      <img src="{{ url('build/images/logo-mini-light.png') }}" class="logo-mini logo-mini-light" alt="logo">
-      <img src="{{ url('build/images/logo-mini-dark.png') }}" class="logo-mini logo-mini-dark" alt="logo">
+      <img src="{{ $portal->logoUrl() ?: url('build/images/logo-mini-light.png') }}" class="logo-mini logo-mini-light" alt="logo">
+      <img src="{{ $portal->logoUrl() ?: url('build/images/logo-mini-dark.png') }}" class="logo-mini logo-mini-dark" alt="logo">
     </div>
 
     <form class="search-form">
@@ -121,7 +121,11 @@
       {{-- Profile --}}
       <li class="nav-item dropdown pd-profile">
         <a class="nav-link pd-profile-chip dropdown-toggle" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-          <span class="pd-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+          @if(auth()->user()->avatarUrl())
+            <span class="pd-avatar" style="background:url('{{ auth()->user()->avatarUrl() }}') center/cover no-repeat;"></span>
+          @else
+            <span class="pd-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+          @endif
           <span class="pd-profile-meta">
             <span class="pd-profile-name">{{ auth()->user()->name }}</span>
           </span>
@@ -130,9 +134,13 @@
         <div class="dropdown-menu p-0" aria-labelledby="profileDropdown">
           <div class="d-flex flex-column align-items-center border-bottom px-5 py-3">
             <div class="mb-2">
-             <div class="w-60px h-60px rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold" style="font-size:22px;">
-    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-</div>
+             @if(auth()->user()->avatarUrl())
+               <div class="w-60px h-60px rounded-circle" style="background:url('{{ auth()->user()->avatarUrl() }}') center/cover no-repeat;"></div>
+             @else
+               <div class="w-60px h-60px rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold" style="font-size:22px;">
+                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+               </div>
+             @endif
             </div>
 <div class="text-center">
     <p class="fs-16px fw-bolder mb-0">

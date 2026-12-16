@@ -58,8 +58,8 @@
         <thead class="table-light">
           <tr>
             <th class="ps-4 py-3">#</th>
-            <th class="py-3">City</th>
             <th class="py-3">Area</th>
+            <th class="py-3">City</th>
             <th class="py-3">Coordinates</th>
             <th class="py-3">Status</th>
             <th class="py-3 text-center">Actions</th>
@@ -69,21 +69,22 @@
           @forelse($areas as $area)
             <tr>
               <td class="ps-4 py-3 text-muted">{{ $areas->firstItem() + $loop->index }}</td>
-              <td class="py-3 fw-semibold">{{ $area->city->name ?? '—' }}</td>
-              <td class="py-3">{{ $area->name }}</td>
-              <td class="py-3 text-secondary">
+              <td class="py-3">
+                <div class="pd-ico-cell">
+                  <span class="pd-ico-box"><i data-lucide="map-pin" style="width:16px;height:16px;"></i></span>
+                  <span class="fw-semibold">{{ $area->name }}</span>
+                </div>
+              </td>
+              <td class="py-3"><span class="pd-chip pd-chip-static">{{ $area->city->name ?? '—' }}</span></td>
+              <td class="py-3">
                 @if(!is_null($area->latitude) && !is_null($area->longitude))
-                  {{ $area->latitude }}, {{ $area->longitude }}
+                  <span class="pd-coord">{{ number_format((float) $area->latitude, 4) }}, {{ number_format((float) $area->longitude, 4) }}</span>
                 @else
-                  —
+                  <span class="text-secondary">—</span>
                 @endif
               </td>
               <td class="py-3">
-                @if(strtolower($area->status) === 'active')
-                  <span class="badge rounded-pill px-3 py-1" style="background:#e8eef4;color:#1f4e79;">Active</span>
-                @else
-                  <span class="badge rounded-pill px-3 py-1" style="background:#f3f4f6;color:#6b7280;">{{ $area->status }}</span>
-                @endif
+                <span class="pd-status {{ strtolower($area->status) === 'active' ? 'is-active' : '' }}">{{ $area->status }}</span>
               </td>
               <td class="py-3 text-center">
                 <div class="action-btns">
@@ -117,8 +118,8 @@
   <x-app-pagination :paginator="$areas" label="areas" />
 </div>
 
-<div class="modal fade" id="areaModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
+<div class="modal fade pd-drawer" id="areaModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header border-0 pb-0">
         <h5 class="modal-title fw-bold" id="areaModalLabel">Add Area</h5>

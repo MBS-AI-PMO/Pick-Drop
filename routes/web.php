@@ -18,6 +18,11 @@ use App\Http\Controllers\PaymentSettingController;
 use App\Http\Controllers\PickDropChargeController;
 use App\Http\Controllers\PickupRequestController;
 use App\Http\Controllers\PlatformSettingController;
+use App\Http\Controllers\PortalSettingController;
+use App\Http\Controllers\MailSettingController;
+use App\Http\Controllers\LegalController;
+use App\Http\Controllers\DataDeletionRequestController;
+use App\Http\Controllers\EmailTemplateController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\SectionClearController;
@@ -32,6 +37,15 @@ use Illuminate\Support\Facades\View;
 Route::get('/', function () {
     return view('pages.auth.login');
 });
+
+// Public legal pages (no login needed).
+Route::get('/privacy-policy', [LegalController::class, 'show'])->defaults('page', 'privacy')->name('legal.privacy');
+Route::get('/terms-and-conditions', [LegalController::class, 'show'])->defaults('page', 'terms')->name('legal.terms');
+Route::get('/refund-policy', [LegalController::class, 'show'])->defaults('page', 'refund')->name('legal.refund');
+Route::get('/cookie-policy', [LegalController::class, 'show'])->defaults('page', 'cookies')->name('legal.cookies');
+Route::get('/email/unsubscribe', [LegalController::class, 'unsubscribe'])->middleware('signed')->name('email.unsubscribe');
+Route::get('/data-deletion', [LegalController::class, 'deletionForm'])->name('legal.data-deletion');
+Route::post('/data-deletion', [LegalController::class, 'deletionStore'])->middleware('throttle:5,1')->name('legal.data-deletion.store');
 
 // Protected Admin Routes
 Route::middleware(['auth'])->group(function () {
@@ -88,6 +102,19 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/schools/{school}', [SchoolController::class, 'update'])->name('schools.update');
         Route::delete('/schools/{school}', [SchoolController::class, 'destroy'])->name('schools.destroy');
     });
+    Route::get('/portal-settings', [PortalSettingController::class, 'edit'])->name('portal-settings.edit');
+    Route::put('/portal-settings', [PortalSettingController::class, 'update'])->name('portal-settings.update');
+    Route::get('/mail-settings', [MailSettingController::class, 'edit'])->name('mail-settings.edit');
+    Route::put('/mail-settings', [MailSettingController::class, 'update'])->name('mail-settings.update');
+    Route::post('/mail-settings/test', [MailSettingController::class, 'test'])->name('mail-settings.test');
+    Route::get('/email-templates', [EmailTemplateController::class, 'index'])->name('email-templates.index');
+    Route::get('/email-templates/{key}', [EmailTemplateController::class, 'edit'])->name('email-templates.edit');
+    Route::put('/email-templates/{key}', [EmailTemplateController::class, 'update'])->name('email-templates.update');
+    Route::post('/email-templates/{key}/reset', [EmailTemplateController::class, 'reset'])->name('email-templates.reset');
+    Route::post('/email-templates/{key}/test', [EmailTemplateController::class, 'test'])->name('email-templates.test');
+    Route::get('/data-requests', [DataDeletionRequestController::class, 'index'])->name('data-requests.index');
+    Route::put('/data-requests/{dataRequest}', [DataDeletionRequestController::class, 'update'])->name('data-requests.update');
+    Route::delete('/data-requests/{dataRequest}', [DataDeletionRequestController::class, 'destroy'])->name('data-requests.destroy');
     Route::get('/platform-settings', [PlatformSettingController::class, 'edit'])->name('platform-settings.edit');
     Route::put('/platform-settings', [PlatformSettingController::class, 'update'])->name('platform-settings.update');
     Route::get('/parent-self-verifications', [ParentSelfVerificationController::class, 'index'])->name('parent-self-verifications.index');
@@ -151,6 +178,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/payrolls/{payroll}/pay', [\App\Http\Controllers\MonthlyDriverPayrollController::class, 'pay'])->name('payrolls.pay');
     Route::get('/profile', [ProfileController::class, 'index'])->name('general.profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar');
+    Route::delete('/profile/avatar', [ProfileController::class, 'removeAvatar'])->name('profile.avatar.remove');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::middleware('super.admin')->group(function () {
         Route::post('/profile/admins', [ProfileController::class, 'storeAdmin'])->name('profile.admins.store');

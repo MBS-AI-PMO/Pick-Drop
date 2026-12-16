@@ -153,7 +153,7 @@ class ShiftDayService
             throw new RuntimeException('This stop is already marked for today.');
         }
 
-        $photoPath = $photo?->store('pickup-proofs/' . $request->id, 'public');
+        $photoPath = $photo ? \App\Services\ImageShrinker::store($photo, 'pickup-proofs/' . $request->id) : null;
 
         ShiftDayStopLog::query()->updateOrCreate(
             [

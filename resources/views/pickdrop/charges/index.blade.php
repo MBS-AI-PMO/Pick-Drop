@@ -2,231 +2,144 @@
 
 @push('style')
 <style>
-  .charge-settings-card .card-body,
-  .charge-preview-card .card-body {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 20px;
-  }
-  .charge-settings-extra {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid #edf1f7;
-  }
-  .charge-chart-copy {
-    color: #64748b;
-    font-size: 13px;
-    line-height: 1.45;
-    max-width: 420px;
-  }
-  .charge-fare-chart {
-    min-height: 248px;
-    height: 248px;
-  }
-  .charge-chart-insight {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 10px;
-  }
-  .charge-chart-insight > div {
-    border: 1px solid #edf1f7;
-    border-radius: 8px;
-    background: #fbfcfe;
-    padding: 10px 12px;
-  }
-  .charge-chart-insight span {
-    display: block;
-    color: #728096;
-    font-size: 11px;
-    font-weight: 800;
-    margin-bottom: 4px;
-  }
-  .charge-chart-insight strong {
-    display: block;
-    color: #172033;
-    font-size: 15px;
-    font-weight: 800;
-  }
-  [data-bs-theme="dark"] .charge-chart-copy,
-  [data-bs-theme="dark"] .charge-chart-insight span {
-    color: #9aa7bb;
-  }
-  [data-bs-theme="dark"] .charge-chart-insight strong {
-    color: #f4f7fb;
-  }
-  [data-bs-theme="dark"] .charge-chart-insight > div {
-    background: #171a21;
-    border-color: rgba(255, 255, 255, 0.08);
-  }
+  .cg-card { border-radius: 12px; }
+  .cg-card > .card-body { display: flex; flex-direction: column; }
+  .cg-card form { display: flex; flex-direction: column; flex: 1 1 auto; }
+  .cg-foot { margin-top: auto; padding-top: 22px; }
+  .cg-card .charge-fare-chart { flex: 0 0 auto; }
+  .cg-section + .cg-section { margin-top: 22px; padding-top: 22px; border-top: 1px solid #eef0f3; }
+  .cg-title { font-size: 13.5px; font-weight: 600; margin: 0; }
+  .cg-hint { font-size: 12.5px; color: #8b94a3; margin: 2px 0 12px; }
+  .cg-card .form-label { font-size: 12.5px; color: #6b7280; margin-bottom: 4px; }
+  .cg-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 10px; }
+  .cg-toggle .form-check-input { width: 2.4em; height: 1.3em; margin: 0; cursor: pointer; }
+  .cg-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+  .cg-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f3f4f6; color: #6b7280; }
+  .cg-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #9ca3af; }
+  .cg-pill.is-active { background: rgba(34,197,94,.12); color: #15803d; }
+  .cg-pill.is-active::before { background: #22c55e; }
+  .cg-calc { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 16px 18px; border-radius: 10px; background: #f6f8fb; margin: 14px 0 8px; }
+  .cg-calc .form-control { width: 110px; }
+  .cg-calc-result { text-align: right; }
+  .cg-calc-result span { display: block; font-size: 12px; color: #8b94a3; }
+  .cg-calc-result strong { font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: #1f4e79; }
+  .charge-fare-chart { min-height: 230px; }
+  .cg-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: auto; padding-top: 12px; }
+  .cg-tile { padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 10px; }
+  .cg-tile span { display: block; font-size: 11.5px; color: #8b94a3; }
+  .cg-tile strong { display: block; font-size: 14px; font-weight: 600; margin-top: 2px; }
+  @media (max-width: 575px) { .cg-tiles { grid-template-columns: repeat(2, 1fr); } }
+  html[data-bs-theme="dark"] .cg-section + .cg-section, html[data-bs-theme="dark"] .cg-toggle, html[data-bs-theme="dark"] .cg-tile { border-color: rgba(255,255,255,.09); }
+  html[data-bs-theme="dark"] .cg-calc { background: rgba(255,255,255,.05); }
+  html[data-bs-theme="dark"] .cg-calc-result strong { color: #9db8d6; }
+  html[data-bs-theme="dark"] .cg-pill { background: rgba(255,255,255,.08); }
 </style>
 @endpush
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
-  <div>
-    <h4 class="mb-1">Pick-Drop Charges</h4>
-    <p class="text-secondary mb-0">Customer pays in advance. Drivers are paid by PickDrop at month end on a fixed rate.</p>
-  </div>
+@php
+  $rateVal = (float) old('per_km_rate', $charge->per_km_rate);
+  $cur = old('currency', $charge->currency);
+  $isOn = old('is_active', $charge->is_active);
+@endphp
+<div class="grid-margin">
+  <h4 class="mb-1">Pick-Drop Charges</h4>
+  <p class="text-secondary mb-0">Parents and self riders pay in advance. Drivers are paid by PickDrop at month end at a fixed rate.</p>
 </div>
 
 <div class="row g-3 align-items-stretch">
-  <div class="col-xl-6">
-    <div class="card charge-settings-card h-100">
+  <div class="col-xl-5">
+    <div class="card cg-card h-100">
       <div class="card-body">
-        <h6 class="card-title mb-1">Customer advance rate</h6>
-        <p class="text-secondary fs-12px mb-3">Charged to Parent / Self when a driver accepts. Service starts after this payment.</p>
-
         <form action="{{ route('charges.update') }}" method="POST">
           @csrf
           @method('PUT')
 
-          <div class="mb-2">
-            <label class="form-label">Per KM Rate <span class="text-danger">*</span></label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              id="perKmRateInput"
-              name="per_km_rate"
-              class="form-control @error('per_km_rate') is-invalid @enderror"
-              value="{{ old('per_km_rate', $charge->per_km_rate) }}"
-              placeholder="e.g. 55.00"
-              required>
-            @error('per_km_rate')
-              <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-          </div>
-
-          <div class="mb-2">
-            <label class="form-label">Driver monthly rate <span class="text-danger">*</span></label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              name="driver_monthly_rate"
-              class="form-control @error('driver_monthly_rate') is-invalid @enderror"
-              value="{{ old('driver_monthly_rate', $charge->driver_monthly_rate ?? 0) }}"
-              placeholder="e.g. 25000.00"
-              required>
-            @error('driver_monthly_rate')
-              <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-            <small class="text-muted">Fixed amount PickDrop pays the driver at month end, per month of service.</small>
-          </div>
-
-          <div class="mb-2">
-            <label class="form-label">Currency <span class="text-danger">*</span></label>
-            <input
-              type="text"
-              id="currencyInput"
-              name="currency"
-              maxlength="10"
-              class="form-control @error('currency') is-invalid @enderror"
-              value="{{ old('currency', $charge->currency) }}"
-              placeholder="PKR"
-              required>
-            @error('currency')
-              <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-          </div>
-
-          <div class="form-check form-switch mb-3">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              role="switch"
-              id="isActiveSwitch"
-              name="is_active"
-              value="1"
-              {{ old('is_active', $charge->is_active) ? 'checked' : '' }}>
-            <label class="form-check-label" for="isActiveSwitch">Enable distance-based pricing</label>
-          </div>
-
-          <button type="submit" class="btn btn-primary">Save Charges</button>
-        </form>
-
-        <div class="charge-settings-extra">
-          <div class="charge-formula-box">
-            <span class="charge-extra-label">Fare formula</span>
-            <div class="charge-formula-row">
-              <span>Distance</span>
-              <strong>×</strong>
-              <span>Per KM Rate</span>
-              <strong>=</strong>
-              <span>Total Fare</span>
+          <div class="cg-section">
+            <h6 class="cg-title">Customer fare</h6>
+            <p class="cg-hint">Charged when a driver accepts. Service starts after this payment.</p>
+            <div class="row g-3">
+              <div class="col-7">
+                <label class="form-label" for="perKmRateInput">Rate per KM <span class="text-danger">*</span></label>
+                <input type="number" step="0.01" min="0" id="perKmRateInput" name="per_km_rate"
+                       class="form-control @error('per_km_rate') is-invalid @enderror"
+                       value="{{ $rateVal }}" placeholder="e.g. 55.00" required>
+                @error('per_km_rate')<div class="invalid-feedback">{{ $message }}</div>@enderror
+              </div>
+              <div class="col-5">
+                <label class="form-label" for="currencyInput">Currency <span class="text-danger">*</span></label>
+                <input type="text" id="currencyInput" name="currency" maxlength="10"
+                       class="form-control @error('currency') is-invalid @enderror"
+                       value="{{ $cur }}" placeholder="PKR" required>
+                @error('currency')<div class="invalid-feedback">{{ $message }}</div>@enderror
+              </div>
             </div>
-            <div class="charge-estimate-row">
+          </div>
+
+          <div class="cg-section">
+            <h6 class="cg-title">Driver payout</h6>
+            <p class="cg-hint">Fixed amount paid to each driver at month end, per month of service.</p>
+            <label class="form-label" for="driverMonthly">Monthly rate <span class="text-danger">*</span></label>
+            <input type="number" step="0.01" min="0" id="driverMonthly" name="driver_monthly_rate"
+                   class="form-control @error('driver_monthly_rate') is-invalid @enderror"
+                   value="{{ old('driver_monthly_rate', $charge->driver_monthly_rate ?? 0) }}" placeholder="e.g. 25000.00" required>
+            @error('driver_monthly_rate')<div class="invalid-feedback">{{ $message }}</div>@enderror
+          </div>
+
+          <div class="cg-section">
+            <div class="cg-toggle">
               <div>
-                <label class="form-label mb-1" for="estimateDistanceInput">Try a distance (KM)</label>
-                <input
-                  type="number"
-                  min="1"
-                  step="0.1"
-                  value="8"
-                  id="estimateDistanceInput"
-                  class="form-control"
-                  placeholder="e.g. 8">
+                <div class="cg-title">Distance-based pricing</div>
+                <div class="cg-hint mb-0">Turn off to stop charging by distance.</div>
               </div>
-              <div class="charge-estimate-result">
-                <span>Estimated fare</span>
-                <strong id="estimateFareText">{{ old('currency', $charge->currency) }} {{ number_format(8 * (float) old('per_km_rate', $charge->per_km_rate), 2) }}</strong>
+              <div class="form-check form-switch p-0 m-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="isActiveSwitch" name="is_active" value="1" {{ $isOn ? 'checked' : '' }}>
               </div>
             </div>
-            @if($charge->updated_at)
-              <p class="charge-updated-text mb-0 mt-2">Last saved {{ $charge->updated_at->diffForHumans() }}</p>
-            @endif
           </div>
-        </div>
+
+          <div class="cg-foot">
+            <span class="text-secondary small">
+              @if($charge->updated_at) Last saved {{ $charge->updated_at->diffForHumans() }} @endif
+            </span>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
 
-  <div class="col-xl-6">
-    <div class="card charge-preview-card h-100">
+  <div class="col-xl-7">
+    <div class="card cg-card h-100">
       <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+        <div class="d-flex justify-content-between align-items-start gap-3">
           <div>
-            <h6 class="card-title mb-1">Fare Preview</h6>
-            <p class="charge-chart-copy mb-0">Fare grows evenly with every extra kilometre. The line below is a live look at what parents will pay.</p>
+            <h6 class="cg-title">Fare preview</h6>
+            <p class="cg-hint mb-0">Updates live as you change the rate. Fare = distance × rate per KM.</p>
           </div>
-          <span class="charge-status-pill {{ old('is_active', $charge->is_active) ? 'is-active' : 'is-inactive' }}" id="chargeStatusText">
-            {{ old('is_active', $charge->is_active) ? 'Active' : 'Inactive' }}
-          </span>
+          <span class="cg-pill {{ $isOn ? 'is-active' : '' }}" id="chargeStatusText">{{ $isOn ? 'Active' : 'Inactive' }}</span>
+        </div>
+
+        <div class="cg-calc">
+          <div>
+            <label class="form-label" for="estimateDistanceInput">Try a distance (KM)</label>
+            <input type="number" min="1" step="0.1" value="8" id="estimateDistanceInput" class="form-control" placeholder="8">
+          </div>
+          <div class="cg-calc-result">
+            <span>Estimated fare</span>
+            <strong id="estimateFareText">{{ $cur }} {{ number_format(8 * $rateVal, 2) }}</strong>
+          </div>
         </div>
 
         <div id="chargeFareChart" class="charge-fare-chart"></div>
 
-        <div class="charge-chart-insight">
-          <div>
-            <span>Typical 8 KM trip</span>
-            <strong id="typicalFareText">{{ old('currency', $charge->currency) }} {{ number_format(8 * (float) old('per_km_rate', $charge->per_km_rate), 2) }}</strong>
-          </div>
-          <div>
-            <span>Added per extra KM</span>
-            <strong id="insightRateText">{{ old('currency', $charge->currency) }} {{ number_format((float) old('per_km_rate', $charge->per_km_rate), 2) }}</strong>
-          </div>
+        <div class="cg-tiles">
+          @foreach([1, 5, 10, 20] as $km)
+            <div class="cg-tile"><span>{{ $km }} KM</span><strong data-distance-preview="{{ $km }}">0</strong></div>
+          @endforeach
         </div>
-
-        <div class="charge-preview-grid mt-3">
-          <div class="charge-preview-item">
-            <span>1 KM</span>
-            <strong data-distance-preview="1">0</strong>
-          </div>
-          <div class="charge-preview-item">
-            <span>5 KM</span>
-            <strong data-distance-preview="5">0</strong>
-          </div>
-          <div class="charge-preview-item">
-            <span>10 KM</span>
-            <strong data-distance-preview="10">0</strong>
-          </div>
-          <div class="charge-preview-item">
-            <span>20 KM</span>
-            <strong data-distance-preview="20">0</strong>
-          </div>
-        </div>
+        {{-- kept for the live-update script --}}
+        <span id="typicalFareText" class="d-none"></span><span id="insightRateText" class="d-none"></span>
       </div>
     </div>
   </div>
@@ -367,7 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     statusText.textContent = isActive ? 'Active' : 'Inactive';
     statusText.classList.toggle('is-active', isActive);
-    statusText.classList.toggle('is-inactive', !isActive);
+    
 
     const exampleDistance = Math.max(parseFloat((estimateDistanceInput && estimateDistanceInput.value) || 8), 0);
     if (estimateFareText) {

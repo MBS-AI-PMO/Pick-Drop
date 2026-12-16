@@ -27,6 +27,7 @@ class Student extends Model
         'emergency_name',
         'emergency_phone',
         'emergency_relation',
+        'guardian_consent_at',
     ];
 
     protected $casts = [

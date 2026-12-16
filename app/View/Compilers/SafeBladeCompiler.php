@@ -103,6 +103,9 @@ class SafeBladeCompiler extends BladeCompiler
 
     protected function isStatFailure(ErrorException $exception): bool
     {
-        return str_contains($exception->getMessage(), 'stat failed');
+        $message = $exception->getMessage();
+
+        return str_contains($message, 'stat failed')
+            || str_contains($message, 'Failed to open stream');
     }
 }

@@ -17,7 +17,7 @@
 
 <div class="row g-3">
   <div class="col-xl-8">
-    <div class="card">
+    <div class="card h-100">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div class="d-flex align-items-center gap-2">
@@ -77,7 +77,7 @@
   </div>
 
   <div class="col-xl-4">
-    <div class="card">
+    <div class="card h-100">
       <div class="card-header">
         <h6 class="mb-0">Announced this month</h6>
       </div>

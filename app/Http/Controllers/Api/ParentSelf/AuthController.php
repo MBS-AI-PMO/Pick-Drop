@@ -37,9 +37,12 @@ class AuthController extends BaseApiController
                 'password' => ['required', 'string', 'min:6', 'confirmed'],
                 'type'     => ['required', Rule::in([$accountType])],
                 'referral_code' => ['nullable', 'string', 'max:50'],
+                'terms_accepted' => ['nullable', 'boolean'],
             ]);
 
-            $user = DB::transaction(function () use ($validated, $accountType) {
+            $termsAcceptedAt = $request->boolean('terms_accepted') ? now() : null;
+
+            $user = DB::transaction(function () use ($validated, $accountType, $termsAcceptedAt) {
                 $referrerId = null;
                 if (!empty($validated['referral_code'])) {
                     $referrerId = User::query()
@@ -54,6 +57,7 @@ class AuthController extends BaseApiController
                     'password' => $validated['password'],
                     'role'     => $accountType,
                     'status'   => 'Pending',
+                    'terms_accepted_at' => $termsAcceptedAt,
                     'referred_by' => $referrerId,
                     'details'  => [
                         'address' => $validated['address'] ?? null,

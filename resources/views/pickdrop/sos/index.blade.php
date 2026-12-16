@@ -67,7 +67,16 @@
                 @endif
               </td>
               <td>{{ $item->message ?: '—' }}</td>
-              <td>{{ ucfirst($item->status) }}</td>
+              <td>
+                @php
+                  $sosBadge = match (strtolower((string) $item->status)) {
+                    'open' => 'bg-warning text-dark',
+                    'resolved' => 'bg-success',
+                    default => 'bg-secondary',
+                  };
+                @endphp
+                <span class="badge rounded-pill {{ $sosBadge }}">{{ ucfirst($item->status) }}</span>
+              </td>
               <td class="text-center">
                 <div class="action-btns">
                   <a href="{{ route('sos.show', $item) }}" class="action-btn action-btn-view" title="View">
