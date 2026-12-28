@@ -71,8 +71,71 @@ body {
     width: 100%;
     height: 100%;
     min-height: 620px;
-    background: linear-gradient(180deg, #1a3d78 0%, #143264 38%, #0d2450 100%);
+    background:
+        radial-gradient(120% 70% at 50% 22%, rgba(59, 130, 246, 0.42) 0%, rgba(59, 130, 246, 0) 55%),
+        radial-gradient(60% 40% at 100% 0%, rgba(96, 165, 250, 0.35) 0%, rgba(96, 165, 250, 0) 70%),
+        radial-gradient(70% 45% at 0% 62%, rgba(225, 29, 46, 0.22) 0%, rgba(225, 29, 46, 0) 70%),
+        linear-gradient(160deg, #1e4a8f 0%, #163a73 35%, #0f2a5c 65%, #0a1f45 100%);
     overflow: hidden;
+    isolation: isolate;
+}
+/* faint map grid, fading toward the bottom */
+.auth-side-grid {
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 34px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 34px);
+    -webkit-mask-image: radial-gradient(90% 60% at 50% 30%, #000 0%, transparent 85%);
+            mask-image: radial-gradient(90% 60% at 50% 30%, #000 0%, transparent 85%);
+    pointer-events: none;
+    z-index: 0;
+}
+/* animated route connecting the pins */
+.auth-side-route {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+.auth-side-route .route-glow {
+    stroke: rgba(147, 197, 253, 0.16);
+    stroke-width: 8;
+    fill: none;
+    stroke-linecap: round;
+}
+.auth-side-route .route-line {
+    stroke: rgba(191, 219, 254, 0.6);
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-dasharray: 2 10;
+    animation: authRouteFlow 2.4s linear infinite;
+}
+.auth-side-route .route-line.alt {
+    stroke: rgba(191, 219, 254, 0.3);
+    animation-duration: 3.6s;
+}
+.auth-side-route .route-stop {
+    fill: #fff;
+    opacity: 0.85;
+}
+.auth-side-route .route-stop-ring {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.45);
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: authStopPulse 2.6s ease-out infinite;
+}
+@keyframes authRouteFlow {
+    to { stroke-dashoffset: -24; }
+}
+@keyframes authStopPulse {
+    0%   { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(2.2); opacity: 0; }
 }
 .auth-side-van {
     position: absolute;
@@ -80,36 +143,84 @@ body {
     right: 0;
     bottom: 0;
     height: 44%;
-    background:
-        url('{{ asset('images/auth/login-van.jpg') }}') center 58% / 145% auto no-repeat;
     pointer-events: none;
 }
-.auth-side-van::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, #143264 0%, rgba(20, 50, 100, 0.55) 16%, rgba(8, 24, 56, 0.08) 42%, rgba(8, 24, 56, 0.38) 100%);
+.auth-side-van svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.auth-side-van .road-dash {
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 3;
+    stroke-dasharray: 18 16;
+    animation: authRoadMove 0.9s linear infinite;
+}
+.auth-side-van .van-body {
+    animation: authVanBob 1.2s ease-in-out infinite;
+}
+.auth-side-van .van-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: authWheelSpin 0.7s linear infinite;
+}
+.auth-side-van .lamp-glow {
+    animation: authLampFlicker 5s ease-in-out infinite;
+}
+@keyframes authRoadMove {
+    to { stroke-dashoffset: 34; }
+}
+@keyframes authVanBob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-1.2px); }
+}
+@keyframes authWheelSpin {
+    to { transform: rotate(360deg); }
+}
+@keyframes authLampFlicker {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.75; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .auth-side-van .road-dash,
+    .auth-side-van .van-body,
+    .auth-side-van .van-wheel,
+    .auth-side-van .lamp-glow {
+        animation: none;
+    }
 }
 .auth-side-wrapper::before {
     content: "";
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(circle at 18% 14%, rgba(255,255,255,0.16) 0 2px, transparent 3px),
-        radial-gradient(circle at 82% 18%, rgba(255,255,255,0.12) 0 2px, transparent 3px),
-        radial-gradient(circle at 12% 48%, rgba(255,255,255,0.08) 0 1px, transparent 2px);
+        radial-gradient(circle at 18% 14%, rgba(255,255,255,0.22) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 82% 18%, rgba(255,255,255,0.18) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 12% 48%, rgba(255,255,255,0.14) 0 1px, transparent 2px),
+        radial-gradient(circle at 70% 40%, rgba(255,255,255,0.14) 0 1px, transparent 2px),
+        radial-gradient(circle at 40% 8%, rgba(255,255,255,0.16) 0 1px, transparent 2px),
+        radial-gradient(circle at 92% 52%, rgba(255,255,255,0.12) 0 1px, transparent 2px);
     pointer-events: none;
     z-index: 1;
 }
 
 .auth-pin {
     position: absolute;
-    color: rgba(147, 197, 253, 0.55);
+    color: rgba(147, 197, 253, 0.75);
     z-index: 2;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    animation: authPinFloat 4s ease-in-out infinite;
 }
+.auth-pin-tr { animation-delay: -1s; }
+.auth-pin-ml { animation-delay: -2s; }
+.auth-pin-br { animation-delay: -3s; color: rgba(252, 165, 165, 0.8); }
 .auth-pin svg {
     width: 22px;
     height: 22px;
+}
+@keyframes authPinFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
 }
 .auth-pin-tl { top: 22px; left: 28px; }
 .auth-pin-tr { top: 36px; right: 42px; opacity: 0.7; }
@@ -123,11 +234,48 @@ body {
     text-align: center;
 }
 .auth-hero-icon {
+    position: relative;
     width: 132px;
     height: 132px;
     margin: 0 auto 1.15rem;
     color: #fff;
     filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25));
+}
+.auth-hero-icon svg {
+    position: relative;
+    z-index: 1;
+}
+.auth-hero-icon::before,
+.auth-hero-icon::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.auth-hero-icon::before {
+    width: 210px;
+    height: 210px;
+    background: radial-gradient(circle, rgba(96, 165, 250, 0.45) 0%, rgba(96, 165, 250, 0.12) 45%, rgba(96, 165, 250, 0) 70%);
+}
+.auth-hero-icon::after {
+    width: 170px;
+    height: 170px;
+    border: 1px solid rgba(191, 219, 254, 0.25);
+    box-shadow: 0 0 0 22px rgba(191, 219, 254, 0.04), 0 0 0 44px rgba(191, 219, 254, 0.025);
+}
+.auth-side-copy h3 {
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-pin,
+    .auth-side-route .route-line,
+    .auth-side-route .route-stop-ring {
+        animation: none;
+    }
 }
 .auth-side-copy h3 {
     color: #fff;
@@ -408,7 +556,147 @@ body {
       <div class="row g-0">
         <div class="col-md-5 d-none d-md-block">
           <div class="auth-side-wrapper">
-            <div class="auth-side-van" aria-hidden="true"></div>
+            <div class="auth-side-grid" aria-hidden="true"></div>
+            <svg class="auth-side-route" viewBox="0 0 380 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <path class="route-glow" d="M39 46 C 8 130, 70 200, 29 307 S 190 340, 347 384"/>
+                <path class="route-line" d="M39 46 C 8 130, 70 200, 29 307 S 190 340, 347 384"/>
+                <path class="route-line alt" d="M327 60 C 372 140, 300 210, 366 300"/>
+                <circle class="route-stop-ring" cx="29" cy="307" r="7"/>
+                <circle class="route-stop" cx="29" cy="307" r="3"/>
+                <circle class="route-stop-ring" cx="347" cy="384" r="7" style="animation-delay:-1.3s"/>
+                <circle class="route-stop" cx="347" cy="384" r="3"/>
+            </svg>
+            <div class="auth-side-van" aria-hidden="true">
+                <svg viewBox="0 0 380 272" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="authSkyFade" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#1a3e7c" stop-opacity="0"/>
+                            <stop offset="1" stop-color="#1a3e7c" stop-opacity="0.55"/>
+                        </linearGradient>
+                        <linearGradient id="authRoad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#0b1c3f"/>
+                            <stop offset="1" stop-color="#06122b"/>
+                        </linearGradient>
+                        <linearGradient id="authBeam" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0" stop-color="#fde68a" stop-opacity="0.45"/>
+                            <stop offset="1" stop-color="#fde68a" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="authGlass" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#3b6cb8"/>
+                            <stop offset="1" stop-color="#1b3a70"/>
+                        </linearGradient>
+                        <radialGradient id="authLamp" cx="0.5" cy="0.5" r="0.5">
+                            <stop offset="0" stop-color="#fde68a" stop-opacity="0.55"/>
+                            <stop offset="1" stop-color="#fde68a" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+
+                    <!-- horizon glow -->
+                    <rect x="0" y="60" width="380" height="150" fill="url(#authSkyFade)"/>
+
+                    <!-- back skyline -->
+                    <g fill="#1d4282" opacity="0.75">
+                        <rect x="0" y="120" width="26" height="90"/>
+                        <rect x="30" y="96" width="22" height="114"/>
+                        <rect x="56" y="132" width="30" height="78"/>
+                        <rect x="92" y="88" width="18" height="122"/>
+                        <rect x="114" y="112" width="28" height="98"/>
+                        <rect x="150" y="100" width="20" height="110"/>
+                        <rect x="176" y="128" width="34" height="82"/>
+                        <rect x="216" y="92" width="22" height="118"/>
+                        <rect x="244" y="118" width="26" height="92"/>
+                        <rect x="276" y="104" width="20" height="106"/>
+                        <rect x="302" y="126" width="32" height="84"/>
+                        <rect x="340" y="98" width="20" height="112"/>
+                        <rect x="364" y="122" width="16" height="88"/>
+                    </g>
+
+                    <!-- front skyline -->
+                    <g fill="#10295a">
+                        <rect x="8" y="146" width="34" height="64"/>
+                        <rect x="46" y="128" width="24" height="82"/>
+                        <rect x="74" y="152" width="40" height="58"/>
+                        <rect x="120" y="136" width="26" height="74"/>
+                        <rect x="152" y="156" width="36" height="54"/>
+                        <rect x="194" y="132" width="24" height="78"/>
+                        <rect x="224" y="150" width="38" height="60"/>
+                        <rect x="268" y="140" width="22" height="70"/>
+                        <rect x="296" y="154" width="36" height="56"/>
+                        <rect x="338" y="134" width="26" height="76"/>
+                    </g>
+
+                    <!-- lit windows -->
+                    <g fill="#fcd34d">
+                        <rect x="52" y="136" width="4" height="5" opacity="0.7"/>
+                        <rect x="60" y="148" width="4" height="5" opacity="0.45"/>
+                        <rect x="126" y="144" width="4" height="5" opacity="0.6"/>
+                        <rect x="134" y="160" width="4" height="5" opacity="0.4"/>
+                        <rect x="200" y="140" width="4" height="5" opacity="0.65"/>
+                        <rect x="208" y="156" width="4" height="5" opacity="0.4"/>
+                        <rect x="274" y="148" width="4" height="5" opacity="0.55"/>
+                        <rect x="344" y="142" width="4" height="5" opacity="0.6"/>
+                        <rect x="352" y="160" width="4" height="5" opacity="0.4"/>
+                        <rect x="16" y="156" width="4" height="5" opacity="0.5"/>
+                        <rect x="306" y="164" width="4" height="5" opacity="0.45"/>
+                    </g>
+
+                    <!-- trees -->
+                    <g fill="#0d3b52">
+                        <rect x="35" y="190" width="3" height="16" fill="#0a2340"/>
+                        <circle cx="36.5" cy="186" r="11"/>
+                        <rect x="310" y="188" width="3" height="18" fill="#0a2340"/>
+                        <circle cx="311.5" cy="183" r="13"/>
+                        <circle cx="330" cy="192" r="8"/>
+                    </g>
+
+                    <!-- street lamps -->
+                    <g>
+                        <circle class="lamp-glow" cx="88" cy="146" r="26" fill="url(#authLamp)"/>
+                        <rect x="86.5" y="146" width="3" height="62" fill="#0a2340"/>
+                        <rect x="82" y="142" width="12" height="5" rx="2.5" fill="#fde68a"/>
+                        <circle class="lamp-glow" cx="262" cy="146" r="26" fill="url(#authLamp)"/>
+                        <rect x="260.5" y="146" width="3" height="62" fill="#0a2340"/>
+                        <rect x="256" y="142" width="12" height="5" rx="2.5" fill="#fde68a"/>
+                    </g>
+
+                    <!-- road -->
+                    <rect x="0" y="206" width="380" height="66" fill="url(#authRoad)"/>
+                    <rect x="0" y="204" width="380" height="3" fill="#2b4f8c" opacity="0.8"/>
+                    <line class="road-dash" x1="-40" y1="248" x2="420" y2="248"/>
+
+                    <!-- van -->
+                    <ellipse cx="200" cy="232" rx="98" ry="5" fill="#000" opacity="0.35"/>
+                    <path d="M288 196 L380 182 L380 232 L288 210 Z" fill="url(#authBeam)"/>
+                    <g class="van-body">
+                        <path d="M112 222 V158 Q112 144 126 144 H240 Q252 144 259 153 L279 182 Q288 186 288 196 V215 Q288 222 281 222 Z" fill="#f8fafc"/>
+                        <path d="M112 200 H288 V215 Q288 222 281 222 H112 Z" fill="#dbe4ef"/>
+                        <rect x="112" y="192" width="176" height="6" fill="#e11d2e"/>
+                        <rect x="122" y="154" width="30" height="24" rx="4" fill="url(#authGlass)"/>
+                        <rect x="158" y="154" width="30" height="24" rx="4" fill="url(#authGlass)"/>
+                        <rect x="194" y="154" width="30" height="24" rx="4" fill="url(#authGlass)"/>
+                        <path d="M230 154 H248 Q252 154 255 158 L270 182 H230 Z" fill="url(#authGlass)"/>
+                        <path d="M124 156 l10 0 l-10 14 z M160 156 l10 0 l-10 14 z M196 156 l10 0 l-10 14 z" fill="#fff" opacity="0.18"/>
+                        <rect x="227" y="152" width="2" height="48" fill="#cbd5e1"/>
+                        <rect x="234" y="186" width="10" height="2.5" rx="1.2" fill="#94a3b8"/>
+                        <rect x="268" y="176" width="7" height="9" rx="2" fill="#1e293b"/>
+                        <rect x="281" y="186" width="7" height="6" rx="2" fill="#fde68a"/>
+                        <rect x="110" y="182" width="4" height="10" rx="1.5" fill="#e11d2e"/>
+                        <rect x="108" y="214" width="182" height="8" rx="4" fill="#64748b"/>
+                    </g>
+                    <circle cx="146" cy="222" r="16" fill="#0a1f45"/>
+                    <circle cx="254" cy="222" r="16" fill="#0a1f45"/>
+                    <g class="van-wheel">
+                        <circle cx="146" cy="222" r="12.5" fill="#111827"/>
+                        <circle cx="146" cy="222" r="6" fill="#94a3b8"/>
+                        <path d="M146 216 V228 M140 222 H152" stroke="#475569" stroke-width="1.6"/>
+                    </g>
+                    <g class="van-wheel">
+                        <circle cx="254" cy="222" r="12.5" fill="#111827"/>
+                        <circle cx="254" cy="222" r="6" fill="#94a3b8"/>
+                        <path d="M254 216 V228 M248 222 H260" stroke="#475569" stroke-width="1.6"/>
+                    </g>
+                </svg>
+            </div>
             <span class="auth-pin auth-pin-tl">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
             </span>

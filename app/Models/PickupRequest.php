@@ -745,6 +745,48 @@ class PickupRequest extends Model
     }
 
     /**
+     * Compact related-model payloads: only what the apps display, never KYC/bank/OTP columns.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function slimUser(?Model $user): ?array
+    {
+        return $user ? [
+            'id' => $user->id,
+            'name' => $user->name,
+            'phone' => $user->phone,
+            'avatar' => $user->avatar,
+        ] : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private static function slimStudent(?Model $student): ?array
+    {
+        return $student ? $student->only([
+            'id', 'name', 'grade', 'school_name', 'school_location',
+            'emergency_name', 'emergency_phone', 'emergency_relation',
+        ]) : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private static function slimVehicle(?Model $vehicle): ?array
+    {
+        return $vehicle ? $vehicle->only(['id', 'name', 'license_plate']) : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function slimPlace(?Model $place): ?array
+    {
+        return $place ? $place->only(['id', 'name', 'latitude', 'longitude']) : null;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toApiArray(string $audience = 'user'): array
@@ -762,19 +804,19 @@ class PickupRequest extends Model
             'today_status' => $this->todayStatus($todayRun),
             'is_scheduled_today' => $this->isScheduledToday(),
             'parent_id' => $this->parent_id,
-            'parent' => $this->relationLoaded('parent') ? $this->parent : null,
+            'parent' => $this->relationLoaded('parent') ? self::slimUser($this->parent) : null,
             'student_id' => $this->student_id,
-            'student' => $this->student,
+            'student' => self::slimStudent($this->student),
             'driver_id' => $this->driver_id,
-            'driver' => $this->driver,
+            'driver' => self::slimUser($this->driver),
             'vehicle_id' => $this->vehicle_id,
-            'vehicle' => $this->vehicle,
+            'vehicle' => self::slimVehicle($this->vehicle),
             'city_id' => $this->city_id,
-            'city' => $this->city,
+            'city' => self::slimPlace($this->city),
             'area_id' => $this->area_id,
-            'area' => $this->area,
+            'area' => self::slimPlace($this->area),
             'drop_area_id' => $this->drop_area_id,
-            'drop_area' => $this->dropArea,
+            'drop_area' => self::slimPlace($this->dropArea),
             'pickup_point' => $this->pickup_point,
             'pickup_lat' => $this->pickup_lat,
             'pickup_lng' => $this->pickup_lng,
@@ -789,7 +831,7 @@ class PickupRequest extends Model
                 'lng' => $this->pickup_lng,
                 'time' => $this->formatTime($this->pickup_time),
                 'area_id' => $this->area_id,
-                'area' => $this->area,
+                'area' => self::slimPlace($this->area),
             ],
             'drop' => [
                 'point' => $this->drop_point,
@@ -797,7 +839,7 @@ class PickupRequest extends Model
                 'lng' => $this->drop_lng,
                 'time' => $this->formatTime($this->drop_time),
                 'area_id' => $this->drop_area_id,
-                'area' => $this->dropArea,
+                'area' => self::slimPlace($this->dropArea),
             ],
             'stops' => $this->stops->map(fn (PickupRequestStop $stop) => $stop->toApiArray())->values()->all(),
             'journey' => $this->journeyApiArray(),

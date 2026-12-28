@@ -230,6 +230,32 @@
     </div>
     @endif
 
+    @if($requestItem->status === 'pending' && empty($requestItem->driver_id))
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="mb-0">Assign driver</h6></div>
+      <div class="card-body">
+        <p class="text-secondary small mb-3">If no driver accepts within 20 minutes, the system auto-assigns an eligible driver. You can also assign now.</p>
+        @if(($eligibleDrivers ?? collect())->isNotEmpty())
+          <form method="POST" action="{{ route('pickup-requests.assign', $requestItem) }}">
+            @csrf
+            <select name="driver_id" class="form-select mb-2" required>
+              <option value="">Select driver</option>
+              @foreach($eligibleDrivers as $driver)
+                <option value="{{ $driver->id }}">{{ $driver->name }} · {{ $driver->phone ?: $driver->email }}</option>
+              @endforeach
+            </select>
+            <button class="btn btn-sm btn-dark" type="submit">Assign &amp; create invoice</button>
+          </form>
+        @else
+          <p class="text-muted small mb-0">No eligible active driver in this city/area yet.</p>
+        @endif
+        @if($requestItem->match_expires_at)
+          <small class="text-muted d-block mt-2">Auto-assign after {{ $requestItem->match_expires_at->format('d M Y, h:i A') }}</small>
+        @endif
+      </div>
+    </div>
+    @endif
+
     <div class="card mb-3">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h6 class="mb-0">Customer advance</h6>
@@ -293,32 +319,6 @@
       </div>
     </div>
 
-    @if($requestItem->status === 'pending' && empty($requestItem->driver_id))
-    <div class="card mb-3">
-      <div class="card-header"><h6 class="mb-0">Assign driver</h6></div>
-      <div class="card-body">
-        <p class="text-secondary small">If no driver accepts within 20 minutes, the system auto-assigns an eligible driver. You can also assign now.</p>
-        @if(($eligibleDrivers ?? collect())->isNotEmpty())
-          <form method="POST" action="{{ route('pickup-requests.assign', $requestItem) }}">
-            @csrf
-            <select name="driver_id" class="form-select mb-2" required>
-              <option value="">Select driver</option>
-              @foreach($eligibleDrivers as $driver)
-                <option value="{{ $driver->id }}">{{ $driver->name }} · {{ $driver->phone ?: $driver->email }}</option>
-              @endforeach
-            </select>
-            <button class="btn btn-sm btn-dark" type="submit">Assign &amp; create invoice</button>
-          </form>
-        @else
-          <p class="text-muted mb-0">No eligible active driver in this city/area yet.</p>
-        @endif
-        @if($requestItem->match_expires_at)
-          <small class="text-muted d-block mt-2">Auto-assign after {{ $requestItem->match_expires_at->format('d M Y, h:i A') }}</small>
-        @endif
-      </div>
-    </div>
-    @endif
-
     @if($liveDriver ?? $requestItem->driver)
     @php $mapDriver = $liveDriver ?? $requestItem->driver; @endphp
     <div class="card mb-3">
@@ -344,26 +344,28 @@
         <h6 class="mb-0">Timeline</h6>
       </div>
       <div class="card-body">
-        <div class="mb-3">
-          <label class="text-muted small">Created</label>
-          <div class="fw-semibold">{{ $requestItem->created_at?->format('d M Y, h:i A') }}</div>
-        </div>
-        <div class="mb-3">
-          <label class="text-muted small">Last updated</label>
-          <div class="fw-semibold">{{ $requestItem->updated_at?->format('d M Y, h:i A') }}</div>
-        </div>
-        @if($requestItem->cancelled_at)
-          <div class="mb-3">
-            <label class="text-muted small">Cancelled</label>
-            <div class="fw-semibold">{{ $requestItem->cancelled_at->format('d M Y, h:i A') }}</div>
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="text-muted small">Created</label>
+            <div class="fw-semibold fs-13px">{{ $requestItem->created_at?->format('d M Y, h:i A') }}</div>
           </div>
-        @endif
-        @if($requestItem->completed_at)
-          <div>
-            <label class="text-muted small">Completed</label>
-            <div class="fw-semibold">{{ $requestItem->completed_at->format('d M Y, h:i A') }}</div>
+          <div class="col-6">
+            <label class="text-muted small">Last updated</label>
+            <div class="fw-semibold fs-13px">{{ $requestItem->updated_at?->format('d M Y, h:i A') }}</div>
           </div>
-        @endif
+          @if($requestItem->cancelled_at)
+            <div class="col-6">
+              <label class="text-muted small">Cancelled</label>
+              <div class="fw-semibold fs-13px">{{ $requestItem->cancelled_at->format('d M Y, h:i A') }}</div>
+            </div>
+          @endif
+          @if($requestItem->completed_at)
+            <div class="col-6">
+              <label class="text-muted small">Completed</label>
+              <div class="fw-semibold fs-13px">{{ $requestItem->completed_at->format('d M Y, h:i A') }}</div>
+            </div>
+          @endif
+        </div>
       </div>
     </div>
   </div>

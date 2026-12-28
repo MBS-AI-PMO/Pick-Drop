@@ -14,7 +14,7 @@
     html { scroll-behavior: smooth; }
     body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     a { color: var(--link); }
-    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: none; }
     .skip { position: absolute; left: 8px; top: -60px; padding: 10px 16px; background: #1d4ed8; color: #fff; border-radius: 6px; z-index: 3000; }
     .skip:focus { top: 8px; }
     .wrap { width: min(900px, 100% - 32px); margin-inline: auto; }

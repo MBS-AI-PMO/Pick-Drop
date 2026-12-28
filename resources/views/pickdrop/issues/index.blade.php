@@ -16,55 +16,36 @@
 </div>
 
 <div class="card mb-3">
-  <div class="card-body">
-    <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-      <div>
-        <h6 class="mb-1">Issue titles <span class="pd-title-count">{{ $titles->count() }}</span></h6>
-        <p class="text-secondary small mb-0">Choices shown in the parent and self app issue dropdown.</p>
-      </div>
-    </div>
-    @if($titles->isEmpty())
-      <p class="text-muted mb-0">No titles yet. Add one so the app dropdown is not empty.</p>
-    @else
-      <ul class="pd-title-list list-unstyled mb-0" id="pdTitleList">
-        @foreach($titles as $title)
-          <li class="pd-title-item{{ $loop->iteration > 6 ? ' is-extra' : '' }}">
-            <span class="pd-title-num">{{ $loop->iteration }}</span>
+  <div class="card-body py-3">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="fw-semibold me-1">Issue titles <span class="pd-title-count">{{ $titles->count() }}</span></span>
+      @forelse($titles as $title)
+        <form method="POST" action="{{ route('issues.titles.destroy', $title) }}" class="d-inline-flex m-0" onsubmit="return confirmAction(event, this, 'Remove this title from the app dropdown?')">
+          @csrf
+          @method('DELETE')
+          <span class="pd-title-chip">
             <span class="pd-title-text" title="{{ $title->title }}">{{ $title->title }}</span>
-            <form method="POST" action="{{ route('issues.titles.destroy', $title) }}" class="ms-auto" onsubmit="return confirmAction(event, this, 'Remove this title from the app dropdown?')">
-              @csrf
-              @method('DELETE')
-              <button type="submit" class="pd-title-del" title="Remove" aria-label="Remove {{ $title->title }}">
-                <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
-              </button>
-            </form>
-          </li>
-        @endforeach
-      </ul>
-      @if($titles->count() > 6)
-        <button type="button" class="pd-title-more" id="pdTitleMore" aria-expanded="false" data-more="{{ $titles->count() - 6 }}">+{{ $titles->count() - 6 }} more</button>
-      @endif
-    @endif
+            <button type="submit" class="pd-title-del" title="Remove" aria-label="Remove {{ $title->title }}">&times;</button>
+          </span>
+        </form>
+      @empty
+        <span class="text-muted small">No titles yet. Add one so the app dropdown is not empty.</span>
+      @endforelse
+    </div>
+    <p class="text-secondary small mb-0 mt-2">Choices shown in the parent and self app issue dropdown.</p>
   </div>
 </div>
 
 <style>
-  .pd-title-count { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #eef1f5; color: #5b6575; font-size: 11px; font-weight: 600; vertical-align: middle; }
-  .pd-title-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
-  .pd-title-list:not(.is-open) .pd-title-item.is-extra { display: none; }
-  .pd-title-more { margin-top: 12px; padding: 4px 14px; border: 1px dashed #cfd6e0; border-radius: 999px; background: transparent; color: #1f4e79; font-size: 12.5px; font-weight: 500; }
-  .pd-title-more:hover { background: #f3f6fa; }
-  .pd-title-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 8px 8px 10px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; transition: border-color .15s ease, background-color .15s ease; }
-  .pd-title-item:hover { border-color: #cfd6e0; background: #fafbfc; }
-  .pd-title-num { flex: 0 0 22px; height: 22px; border-radius: 6px; background: #eef1f5; color: #5b6575; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
-  .pd-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; }
-  .pd-title-del { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: #9aa3b2; opacity: 0; transition: opacity .15s ease, background-color .15s ease, color .15s ease; }
-  .pd-title-item:hover .pd-title-del, .pd-title-del:focus-visible { opacity: 1; }
-  .pd-title-del:hover { background: rgba(229, 72, 77, .1); color: #e5484d; }
-  @media (hover: none) { .pd-title-del { opacity: 1; } }
-  html[data-bs-theme="dark"] .pd-title-item { background: #1e2129; border-color: rgba(255,255,255,.08); }
-  html[data-bs-theme="dark"] .pd-title-item:hover { background: #242833; }
-  html[data-bs-theme="dark"] .pd-title-num, html[data-bs-theme="dark"] .pd-title-count { background: rgba(255,255,255,.08); color: #aab3c2; }
+  .pd-title-count { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; background: #eef1f5; color: #5b6575; font-size: 11px; font-weight: 600; vertical-align: middle; }
+  .pd-title-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 260px; padding: 3px 4px 3px 11px; border: 1px solid #e5e7eb; border-radius: 999px; background: #f6f7f9; color: #374151; font-size: 12.5px; }
+  .pd-title-chip:hover { border-color: #cfd6e0; background: #eef1f5; }
+  .pd-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pd-title-del { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #9aa3b2; font-size: 15px; line-height: 1; }
+  .pd-title-del:hover { background: rgba(229, 72, 77, .12); color: #e5484d; }
+  html[data-bs-theme="dark"] .pd-title-chip { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); color: #d5dae3; }
+  html[data-bs-theme="dark"] .pd-title-chip:hover { background: rgba(255,255,255,.1); }
+  html[data-bs-theme="dark"] .pd-title-count { background: rgba(255,255,255,.08); color: #aab3c2; }
 </style>
 
 <div class="modal fade" id="addIssueTitleModal" tabindex="-1" aria-hidden="true">

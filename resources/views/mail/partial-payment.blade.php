@@ -22,7 +22,7 @@
                             </p>
 
                             <p style="margin:0;font-size:26px;font-weight:bold;line-height:1.2;">Payment received</p>
-                            <p style="margin:6px 0 0;font-size:16px;font-weight:bold;">PickDrop</p>
+                            <div style="margin:10px 0 0;">@include('mail.partials.brand-header')</div>
 
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;margin-top:18px;font-size:14px;border-top:1px solid #ececec;">
                                 <tr>

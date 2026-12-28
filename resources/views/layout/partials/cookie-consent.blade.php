@@ -36,7 +36,7 @@
   .pd-cookie__btn:hover { background: #f1f3f7; }
   .pd-cookie__btn--primary { color: #ffffff; background: #1d4ed8; border-color: #1d4ed8; }
   .pd-cookie__btn--primary:hover { background: #1e40af; }
-  .pd-cookie__btn:focus-visible, .pd-cookie__text a:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .pd-cookie__btn:focus-visible, .pd-cookie__text a:focus-visible { outline: none; }
   @keyframes pdCookieIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-color-scheme: dark) {
     .pd-cookie { background: #181b21; color: #eceef2; border-color: #2d323d; }

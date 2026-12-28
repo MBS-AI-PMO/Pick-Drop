@@ -20,7 +20,7 @@
                             </p>
 
                             <p style="margin:0;font-size:26px;font-weight:bold;line-height:1.2;">Refund</p>
-                            <p style="margin:6px 0 0;font-size:16px;font-weight:bold;">PickDrop</p>
+                            <div style="margin:10px 0 0;">@include('mail.partials.brand-header')</div>
 
                             <p style="font-size:20px;font-weight:bold;margin:20px 0 14px;">
                                 {{ $invoice->formatMoney((float) $payment->amount) }} refunded

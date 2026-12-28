@@ -93,7 +93,7 @@ class PickupRequestStop extends Model
             'lat' => $this->lat,
             'lng' => $this->lng,
             'area_id' => $this->area_id,
-            'area' => $this->area,
+            'area' => PickupRequest::slimPlace($this->area),
             'time' => $this->formattedTime(),
             'status' => $this->getAttribute('today_status') ?: $this->status,
             'action' => $this->isPickup()

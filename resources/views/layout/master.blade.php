@@ -1380,9 +1380,22 @@ Author: PickDrop Team
     .pd-skip-link:focus { top: 8px; color: #ffffff; }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
     textarea:focus-visible, [tabindex]:focus-visible, .form-check-input:focus-visible {
-        outline: 3px solid #f59e0b !important; outline-offset: 2px;
+        outline: none !important;
     }
     #main-content:focus { outline: none; }
+    /* File inputs: the native "Choose File" button inherits the theme's heavy block style; make it a slim, consistent button. */
+    input[type="file"].form-control { padding: 0 .75rem 0 0; line-height: 2.4; overflow: hidden; }
+    input[type="file"].form-control::file-selector-button,
+    input[type="file"].form-control:hover:not(:disabled):not([readonly])::file-selector-button {
+        height: 100%; margin: 0 .75rem 0 0; padding: 0 1rem; border: 0; border-right: 1px solid #d5dae3; border-radius: 0;
+        background: #f1f3f6; color: #374151; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color .15s ease;
+    }
+    input[type="file"].form-control:hover:not(:disabled):not([readonly])::file-selector-button { background: #e6e9ee; }
+    html[data-bs-theme="dark"] input[type="file"].form-control::file-selector-button,
+    html[data-bs-theme="dark"] input[type="file"].form-control:hover:not(:disabled):not([readonly])::file-selector-button {
+        border-right-color: rgba(255,255,255,.12); background: rgba(255,255,255,.08); color: #d5dae3;
+    }
+    html[data-bs-theme="dark"] input[type="file"].form-control:hover:not(:disabled):not([readonly])::file-selector-button { background: rgba(255,255,255,.14); }
     /* Bootstrap's muted greys are borderline on white; darken them to pass WCAG AA (4.5:1). */
     .page-content .text-muted, .page-content .text-secondary, .page-content .form-text { color: #596070 !important; }
     [data-bs-theme="dark"] .page-content .text-muted, [data-bs-theme="dark"] .page-content .text-secondary,

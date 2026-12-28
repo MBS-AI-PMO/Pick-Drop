@@ -281,5 +281,5 @@ Route::get('/clear-cache', function () {
 // Keep {page} required so this never steals the real "/" login route.
 // self/, parent/, and driver/ are mobile APIs (with or without the /api prefix).
 Route::get('/{page}', function () {
-    return View::make('pages.error.404');
+    return response()->view('pages.error.404', [], 404);
 })->where('page', '^(?!api/|self/|parent/|driver/).+$');

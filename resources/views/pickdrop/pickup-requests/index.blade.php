@@ -131,8 +131,8 @@
 
 <div class="card">
   <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
+    <div>
+      <table class="table table-hover align-middle mb-0" style="width:100%;">
         <thead class="table-light">
           <tr>
             <th class="ps-4 py-3">Request</th>
@@ -141,7 +141,6 @@
             <th class="py-3">Trip</th>
             <th class="py-3">Pickup → Drop</th>
             <th class="py-3">Driver</th>
-            <th class="py-3">Submitted</th>
             <th class="py-3">Payment</th>
             <th class="py-3">Status</th>
             <th class="py-3 text-center">Actions</th>
@@ -176,8 +175,8 @@
                 @endif
               </td>
               <td>
-                <div class="fw-semibold">{{ \Illuminate\Support\Str::limit($item->pickup_point, 28) }}</div>
-                <small class="text-muted">{{ \Illuminate\Support\Str::limit($item->drop_point, 28) }}</small>
+                <div class="fw-semibold">{{ \Illuminate\Support\Str::limit($item->pickup_point, 24) }}</div>
+                <small class="text-muted">{{ \Illuminate\Support\Str::limit($item->drop_point, 24) }}</small>
               </td>
               <td>
                 @if($item->driver)
@@ -187,14 +186,10 @@
                   <span class="text-muted">Unassigned</span>
                 @endif
               </td>
-              <td>{{ $item->created_at?->format('d M Y, h:i A') }}</td>
               <td>
                 <span class="badge rounded-pill px-3 py-1" style="{{ $item->paymentStatusBadgeStyle() }}">
                   {{ $item->paymentStatusLabel() }}
                 </span>
-                @if($item->estimated_amount)
-                  <div><small class="text-muted">{{ number_format((float) $item->estimated_amount, 0) }}</small></div>
-                @endif
               </td>
               <td>
                 <span class="badge rounded-pill px-3 py-1" style="{{ $item->statusBadgeStyle() }}">
@@ -219,7 +214,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="10" class="text-center py-5 text-muted">No pickup requests found.</td>
+              <td colspan="9" class="text-center py-5 text-muted">No pickup requests found.</td>
             </tr>
           @endforelse
         </tbody>
