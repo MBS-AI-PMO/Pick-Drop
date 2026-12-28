@@ -12,7 +12,7 @@ trait ManagesVerificationDocuments
     {
         $name = $prefix . '_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
 
-        return $file->storeAs($dir, $name, 'public');
+        return \App\Services\ImageShrinker::store($file, $dir, $name);
     }
 
     protected function deleteVerificationDocument(?string $path): void

@@ -147,8 +147,10 @@ class VehicleVerificationController extends BaseApiController
             $verification = $user->vehicleVerification;
             $categories = VehicleCategory::query()
                 ->where('status', 1)
+                ->orderBy('vehicle_type')
+                ->orderBy('passenger_capacity')
                 ->orderBy('vehicle_name')
-                ->get(['id', 'vehicle_name', 'passenger_capacity']);
+                ->get(['id', 'vehicle_name', 'vehicle_type', 'passenger_capacity']);
 
             return $this->successResponse([
                 'vehicle_verification_status' => $user->vehicleVerificationStatus(),
@@ -167,7 +169,7 @@ class VehicleVerificationController extends BaseApiController
     {
         $name = $prefix . '_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
 
-        return $file->storeAs($dir, $name, 'public');
+        return \App\Services\ImageShrinker::store($file, $dir, $name);
     }
 
     private function deleteOldDocuments(DriverVehicleVerification $verification, array $fields): void

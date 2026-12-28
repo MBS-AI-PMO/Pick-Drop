@@ -18,7 +18,10 @@
     <h4 class="mb-1">Payment screenshots</h4>
     <p class="text-secondary mb-0">Screenshots customers send after paying. Mark each one received or not received.</p>
   </div>
-  <a href="{{ route('payments.index') }}" class="btn btn-outline-secondary">Back to invoices</a>
+  <div class="d-flex gap-2">
+    <x-clear-all :action="route('sections.clear', 'payment-screenshots')" />
+    <a href="{{ route('payments.index') }}" class="btn btn-outline-secondary">Back to invoices</a>
+  </div>
 </div>
 
 <div class="card mb-3">

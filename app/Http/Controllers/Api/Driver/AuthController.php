@@ -34,6 +34,7 @@ class AuthController extends BaseApiController
                 'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
                 'password' => ['required', 'string', 'min:6'],
                 'referral_code' => ['nullable', 'string', 'max:50'],
+                'terms_accepted' => ['nullable', 'boolean'],
             ]);
 
             $referrerId = null;
@@ -50,6 +51,7 @@ class AuthController extends BaseApiController
                 'phone' => $validated['phone'],
                 'password' => $validated['password'],
                 'role' => 'driver',
+                'terms_accepted_at' => $request->boolean('terms_accepted') ? now() : null,
                 'status' => 'Pending',
                 'otp' => null,
                 'referral_code' => $validated['referral_code'] ?? null,

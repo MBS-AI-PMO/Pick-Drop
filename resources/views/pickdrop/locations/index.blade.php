@@ -8,6 +8,7 @@
     <h4 class="mb-1">Cities Management</h4>
     <p class="text-secondary mb-0">Manage cities and their core coordinates</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'cities')" />
 </div>
 
 {{-- Filters + Add City Button --}}
@@ -99,27 +100,29 @@
           @endphp
           <tr>
             <td class="ps-4 py-3 text-muted">{{ $cities->firstItem() + $loop->index }}</td>
-            <td class="py-3 fw-semibold">{{ $city->name }}</td>
-            <td class="py-3 text-secondary">
+            <td class="py-3">
+              <div class="pd-ico-cell">
+                <span class="pd-ico-box"><i data-lucide="building-2" style="width:16px;height:16px;"></i></span>
+                <span class="fw-semibold">{{ $city->name }}</span>
+              </div>
+            </td>
+            <td class="py-3">
               @if(!is_null($city->latitude) && !is_null($city->longitude))
-                {{ $city->latitude }}, {{ $city->longitude }}
+                <span class="pd-coord">{{ number_format((float) $city->latitude, 4) }}, {{ number_format((float) $city->longitude, 4) }}</span>
               @else
-                —
+                <span class="text-secondary">—</span>
               @endif
             </td>
             <td class="py-3">
-              @if(strtolower($city->status) === 'active')
-                <span class="badge rounded-pill px-3 py-1" style="background:#e8eef4;color:#1f4e79;">Active</span>
-              @else
-                <span class="badge rounded-pill px-3 py-1" style="background:#f3f4f6;color:#6b7280;">{{ $city->status }}</span>
-              @endif
+              <span class="pd-status {{ strtolower($city->status) === 'active' ? 'is-active' : '' }}">{{ $city->status }}</span>
             </td>
             <td class="py-3">
+              @php $shownAreas = $city->areas->take(3); $moreAreas = $city->areas->count() - $shownAreas->count(); @endphp
               @if($city->areas->isEmpty())
                 <span class="text-secondary fs-13px">No areas</span>
               @else
-                <div class="d-flex flex-wrap gap-1">
-                  @foreach($city->areas as $area)
+                <div class="d-flex flex-wrap align-items-center gap-1">
+                  @foreach($shownAreas as $area)
                     @php
                       $areaPayload = [
                           'id' => $area->id,
@@ -130,19 +133,16 @@
                           'status' => $area->status,
                       ];
                     @endphp
-                    <span class="badge bg-light text-secondary border"
-                          onclick="openEditAreaModal(event, {{ json_encode($areaPayload, $jsonFlags) }}, {{ json_encode($cityAreaContext, $jsonFlags) }})"
-                          style="cursor:pointer;">
+                    <span class="pd-chip"
+                          onclick="openEditAreaModal(event, {{ json_encode($areaPayload, $jsonFlags) }}, {{ json_encode($cityAreaContext, $jsonFlags) }})">
                       {{ $area->name }}
                     </span>
                   @endforeach
+                  @if($moreAreas > 0)
+                    <a href="{{ route('locations.areas.index', ['city_id' => $city->id]) }}" class="pd-chip pd-chip-more text-decoration-none">+{{ $moreAreas }} more</a>
+                  @endif
                 </div>
               @endif
-              <div class="mt-1">
-                <a href="{{ route('locations.areas.index', ['city_id' => $city->id]) }}" class="small text-decoration-none">
-                  View areas
-                </a>
-              </div>
             </td>
             <td class="py-3 text-center">
               <div class="action-btns">
@@ -356,8 +356,8 @@
 </div>
 
 {{-- ========== ADD / EDIT AREA MODAL ========== --}}
-<div class="modal fade" id="areaModal" tabindex="-1" aria-labelledby="areaModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
+<div class="modal fade pd-drawer" id="areaModal" tabindex="-1" aria-labelledby="areaModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header border-0 pb-0">
         <h5 class="modal-title fw-bold" id="areaModalLabel">Add Area</h5>

@@ -7,6 +7,7 @@
     <p class="text-secondary mb-0">Pay at month end for days the driver actually worked. Leave and no-shows are cut.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
+    <x-clear-all :action="route('sections.clear', 'payrolls')" />
     <a class="btn btn-outline-secondary" href="{{ route('payrolls.index', ['month' => $prev]) }}">← {{ \Illuminate\Support\Carbon::createFromFormat('Y-m', $prev)->format('M Y') }}</a>
     <a class="btn btn-outline-secondary" href="{{ route('payrolls.index', ['month' => $next]) }}">{{ \Illuminate\Support\Carbon::createFromFormat('Y-m', $next)->format('M Y') }} →</a>
     <form method="POST" action="{{ route('payrolls.recalculate') }}">

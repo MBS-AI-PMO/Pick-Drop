@@ -155,8 +155,8 @@ class DashboardController extends Controller
             'driver_name' => $trip->driver?->name ?? 'Unassigned',
             'driver_id' => $trip->driver ? 'ID: ' . $trip->driver->id : 'Waiting for driver',
             'vehicle_name' => $trip->vehicle?->name ?? 'No vehicle',
-            'vehicle_meta' => $trip->vehicle?->category?->passenger_capacity
-                ? $trip->vehicle->category->passenger_capacity . ' Seats'
+            'vehicle_meta' => $trip->vehicle?->category
+                ? $trip->vehicle->category->display_name
                 : ($trip->vehicle?->license_plate ?? 'N/A'),
             'status_label' => $trip->statusLabel(),
             'progress' => $progress,

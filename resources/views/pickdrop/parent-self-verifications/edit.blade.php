@@ -12,7 +12,7 @@
     <p class="text-secondary mb-0">{{ $verification->full_name }} · {{ $verification->user?->email }}</p>
   </div>
   <div>
-    <a href="{{ route('parent-self-verifications.show', $verification) }}" class="btn btn-outline-secondary">Cancel</a>
+    <a href="{{ $listUrl }}" class="btn btn-outline-secondary">Cancel</a>
   </div>
 </div>
 
@@ -122,7 +122,7 @@
   </div>
 
   <div class="d-flex justify-content-end gap-2 mb-4">
-    <a href="{{ route('parent-self-verifications.show', $verification) }}" class="btn btn-light">Cancel</a>
+    <a href="{{ $listUrl }}" class="btn btn-light">Cancel</a>
     <button type="submit" class="btn btn-primary px-4">
       <i data-lucide="save" class="icon-xs"></i>
       Save Changes
@@ -130,10 +130,71 @@
   </div>
 </form>
 
+<div class="card mb-4">
+  <div class="card-header"><h6 class="mb-0">Verification Status</h6></div>
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <form method="POST" action="{{ route('parent-self-verifications.status', $verification) }}">
+        @csrf
+        <input type="hidden" name="return" value="{{ request('return') }}">
+        <input type="hidden" name="status" value="approved">
+        <button type="submit" class="btn btn-primary"
+                {{ $verification->status === 'approved' ? 'disabled' : '' }}
+                onclick="return confirmAction(event, this, 'Accept this verification? A verified email will be sent.')">
+          <i data-lucide="check" class="icon-xs"></i>
+          Accept
+        </button>
+      </form>
+
+      <form method="POST" action="{{ route('parent-self-verifications.status', $verification) }}">
+        @csrf
+        <input type="hidden" name="return" value="{{ request('return') }}">
+        <input type="hidden" name="status" value="pending">
+        <button type="submit" class="btn btn-outline-secondary"
+                {{ $verification->status === 'pending' ? 'disabled' : '' }}
+                onclick="return confirmAction(event, this, 'Move this verification back to pending?')">
+          <i data-lucide="clock" class="icon-xs"></i>
+          Pending
+        </button>
+      </form>
+    </div>
+
+    <form method="POST" action="{{ route('parent-self-verifications.status', $verification) }}">
+      @csrf
+      <input type="hidden" name="return" value="{{ request('return') }}">
+      <input type="hidden" name="status" value="rejected">
+      <label class="form-label">Decline Reason</label>
+      <textarea name="rejection_reason" class="form-control mb-3" rows="3"
+                {{ $verification->status === 'rejected' ? 'disabled' : 'required' }}
+                placeholder="Explain why documents were declined...">{{ old('rejection_reason') }}</textarea>
+      @error('rejection_reason')
+        <div class="text-danger small mb-2">{{ $message }}</div>
+      @enderror
+      <button type="submit" class="btn btn-outline-danger"
+              {{ $verification->status === 'rejected' ? 'disabled' : '' }}
+              onclick="return confirmAction(event, this, 'Decline this verification?')">
+        <i data-lucide="x" class="icon-xs"></i>
+        Decline
+      </button>
+    </form>
+  </div>
+</div>
+
 @endsection
 
 @push('custom-scripts')
 <script>
+  @if(session('success'))
+  Swal.fire({
+    icon: 'success',
+    title: 'Updated',
+    text: @json(session('success')),
+    confirmButtonText: 'OK',
+    confirmButtonColor: '#1f4e79',
+    customClass: { popup: 'rounded-4' }
+  });
+  @endif
+
   @if(session('error'))
   Swal.fire({
     icon: 'error',

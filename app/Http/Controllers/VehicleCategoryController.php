@@ -16,14 +16,22 @@ class VehicleCategoryController extends Controller
 
             if ($request->filled('search')) {
                 $search = $request->search;
-                $query->where('vehicle_name', 'like', "%{$search}%");
+                $query->where(function ($inner) use ($search) {
+                    $inner->where('vehicle_name', 'like', "%{$search}%")
+                        ->orWhere('vehicle_type', 'like', "%{$search}%");
+                });
             }
 
             if ($request->filled('status') && $request->status !== '') {
                 $query->where('status', $request->status);
             }
 
-            $categories = $query->paginate(AppPagination::PER_PAGE)->withQueryString();
+            $categories = $query
+                ->orderBy('vehicle_type')
+                ->orderBy('passenger_capacity')
+                ->orderBy('vehicle_name')
+                ->paginate(AppPagination::PER_PAGE)
+                ->withQueryString();
 
             return view('pickdrop.vehicle-categories.index', compact('categories'));
         } catch (\Throwable $e) {
@@ -38,6 +46,7 @@ class VehicleCategoryController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'vehicle_type'       => 'required|string|max:50',
             'vehicle_name'       => 'required|string|max:255',
             'passenger_capacity' => 'required|integer|min:1',
             'status'             => 'nullable|in:1,0',
@@ -47,7 +56,8 @@ class VehicleCategoryController extends Controller
 
         try {
             VehicleCategory::create([
-                'vehicle_name'       => $request->vehicle_name,
+                'vehicle_type'       => trim($request->vehicle_type),
+                'vehicle_name'       => trim($request->vehicle_name),
                 'passenger_capacity' => $request->passenger_capacity,
                 'status'             => $status,
             ]);
@@ -68,6 +78,7 @@ class VehicleCategoryController extends Controller
     public function update(Request $request, VehicleCategory $vehicle_category)
     {
         $request->validate([
+            'vehicle_type'       => 'required|string|max:50',
             'vehicle_name'       => 'required|string|max:255',
             'passenger_capacity' => 'required|integer|min:1',
             'status'             => 'nullable|in:1,0',
@@ -77,7 +88,8 @@ class VehicleCategoryController extends Controller
 
         try {
             $vehicle_category->update([
-                'vehicle_name'       => $request->vehicle_name,
+                'vehicle_type'       => trim($request->vehicle_type),
+                'vehicle_name'       => trim($request->vehicle_name),
                 'passenger_capacity' => $request->passenger_capacity,
                 'status'             => $status,
             ]);

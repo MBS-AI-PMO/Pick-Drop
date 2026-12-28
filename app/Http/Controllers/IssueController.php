@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\IssueCategory;
 use App\Models\IssueReport;
 use App\Support\AppPagination;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class IssueController extends Controller
         }
 
         $issues = $query->paginate(AppPagination::PER_PAGE)->withQueryString();
+        $titles = IssueCategory::query()->orderBy('sort_order')->orderBy('id')->get();
         $counts = [
             'all' => IssueReport::count(),
             'open' => IssueReport::where('status', 'open')->count(),
@@ -41,7 +43,44 @@ class IssueController extends Controller
             'resolved' => IssueReport::whereIn('status', ['resolved', 'closed'])->count(),
         ];
 
-        return view('pickdrop.issues.index', compact('issues', 'counts'));
+        return view('pickdrop.issues.index', compact('issues', 'counts', 'titles'));
+    }
+
+    public function storeTitle(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+        ]);
+
+        $title = trim($validated['title']);
+        $exists = IssueCategory::query()
+            ->whereRaw('LOWER(title) = ?', [mb_strtolower($title)])
+            ->exists();
+
+        if ($exists) {
+            return redirect()
+                ->route('issues.index')
+                ->with('error', 'This issue title already exists.');
+        }
+
+        IssueCategory::create([
+            'title' => $title,
+            'sort_order' => ((int) IssueCategory::query()->max('sort_order')) + 1,
+            'status' => 'Active',
+        ]);
+
+        return redirect()
+            ->route('issues.index')
+            ->with('success', 'Issue title added. It will show in the app dropdown.');
+    }
+
+    public function destroyTitle(IssueCategory $issueCategory)
+    {
+        $issueCategory->delete();
+
+        return redirect()
+            ->route('issues.index')
+            ->with('success', 'Issue title removed from the app dropdown.');
     }
 
     public function show(IssueReport $issueReport)
@@ -82,7 +121,7 @@ class IssueController extends Controller
         }
 
         return redirect()
-            ->route('issues.show', $issueReport)
+            ->route('issues.index')
             ->with('success', 'Issue updated.');
     }
 

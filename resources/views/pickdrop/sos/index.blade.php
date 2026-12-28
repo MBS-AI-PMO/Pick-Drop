@@ -7,15 +7,7 @@
     <h4 class="mb-1">SOS alerts</h4>
     <p class="text-secondary mb-0">Emergency reports from parents, self users, and drivers</p>
   </div>
-  @if(($counts['all'] ?? 0) > 0)
-    <form action="{{ route('sos.clear') }}" method="POST">
-      @csrf
-      <button type="submit" class="btn btn-outline-danger">
-        <i data-lucide="trash-2" class="icon-xs"></i>
-        Clear all
-      </button>
-    </form>
-  @endif
+  <x-clear-all :action="route('sos.clear')" />
 </div>
 
 <div class="row g-3 mb-3">
@@ -75,7 +67,16 @@
                 @endif
               </td>
               <td>{{ $item->message ?: '—' }}</td>
-              <td>{{ ucfirst($item->status) }}</td>
+              <td>
+                @php
+                  $sosBadge = match (strtolower((string) $item->status)) {
+                    'open' => 'bg-warning text-dark',
+                    'resolved' => 'bg-success',
+                    default => 'bg-secondary',
+                  };
+                @endphp
+                <span class="badge rounded-pill {{ $sosBadge }}">{{ ucfirst($item->status) }}</span>
+              </td>
               <td class="text-center">
                 <div class="action-btns">
                   <a href="{{ route('sos.show', $item) }}" class="action-btn action-btn-view" title="View">

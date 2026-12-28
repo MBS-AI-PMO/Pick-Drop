@@ -31,34 +31,11 @@ class InvoicePdfService
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
-        $this->addWatermark($dompdf);
 
         return (string) $dompdf->output();
     }
 
-    private function addWatermark(Dompdf $dompdf): void
-    {
-        $canvas = $dompdf->getCanvas();
-        $font = $dompdf->getFontMetrics()->getFont('Helvetica', 'bold')
-            ?: $dompdf->getFontMetrics()->getFont('Helvetica');
-
-        $canvas->page_script(function ($pageNumber, $pageCount, $canvas) use ($font) {
-            $text = 'PickDrop';
-            $size = 72;
-            $angle = -32.0;
-            $pageWidth = $canvas->get_width();
-            $pageHeight = $canvas->get_height();
-            $textWidth = $canvas->get_text_width($text, $font, $size);
-            $x = ($pageWidth - $textWidth) / 2;
-            $y = $pageHeight * 0.55;
-
-            $canvas->set_opacity(0.09);
-            $canvas->text($x, $y, $text, $font, $size, [0.45, 0.45, 0.45], 0.0, 1.4, $angle);
-            $canvas->set_opacity(1.0);
-        });
-    }
-
-    private function ensureDompdfAutoload(): void
+    public function ensureDompdfAutoload(): void
     {
         static $ready = false;
         if ($ready || class_exists(Dompdf::class)) {

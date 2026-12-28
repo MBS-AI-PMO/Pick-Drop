@@ -83,13 +83,18 @@ class RequestController extends BaseApiController
                         'status' => ['Must be one of: ' . implode(', ', $allowed)],
                     ]);
                 }
-                $q->where('status', $status);
+                // picked_up / dropped rows can be left over from a previous day, so match on today's status.
+                $q->whereIn('status', $status === 'completed' ? ['completed'] : ['accepted', 'picked_up', 'dropped']);
             } else {
                 $q->whereIn('status', ['accepted', 'picked_up', 'dropped']);
             }
 
             $requests = $q->latest()
                 ->get()
+                ->when(
+                    $request->filled('status'),
+                    fn ($rows) => $rows->filter(fn (PickupRequest $row) => $row->effectiveStatus() === $request->string('status')->toString())
+                )
                 ->map(fn (PickupRequest $row) => $row->toApiArray('driver'))
                 ->values();
 

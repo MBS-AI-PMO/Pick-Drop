@@ -542,14 +542,83 @@ class PickupRequest extends Model
      */
     public function todayRunApiArray(bool $includeOtp = false): ?array
     {
-        $run = $this->relationLoaded('dayRuns')
-            ? $this->dayRuns->firstWhere('date', now()->toDateString())
-            : ShiftDayRun::query()
-                ->where('pickup_request_id', $this->id)
-                ->whereDate('date', now()->toDateString())
-                ->first();
+        return $this->todayRun()?->toApiArray($includeOtp);
+    }
 
-        return $run?->toApiArray($includeOtp);
+    /**
+     * Today's day run (null until someone opens the shift today).
+     */
+    public function todayRun(): ?ShiftDayRun
+    {
+        $today = now()->toDateString();
+
+        if ($this->relationLoaded('dayRuns')) {
+            return $this->dayRuns->first(fn (ShiftDayRun $run) => $run->date?->toDateString() === $today);
+        }
+
+        return ShiftDayRun::query()
+            ->where('pickup_request_id', $this->id)
+            ->whereDate('date', $today)
+            ->first();
+    }
+
+    /**
+     * Booking status for the app. picked_up / dropped only count for today's run,
+     * so a monthly shift never shows yesterday's progress.
+     */
+    public function effectiveStatus(?ShiftDayRun $run = null): string
+    {
+        if (! in_array($this->status, ['picked_up', 'dropped'], true)) {
+            return (string) $this->status;
+        }
+
+        $run ??= $this->todayRun();
+
+        return match ($run?->status) {
+            ShiftDayRun::PICKED_UP => 'picked_up',
+            ShiftDayRun::DROPPED, ShiftDayRun::COMPLETED => 'dropped',
+            default => 'accepted',
+        };
+    }
+
+    /**
+     * Does this shift run today (active, inside its dates, on one of its days, not a holiday / skip)?
+     */
+    public function isScheduledToday(): bool
+    {
+        if (! in_array($this->status, ['accepted', 'picked_up', 'dropped'], true)) {
+            return false;
+        }
+
+        $today = now()->startOfDay();
+        if ($this->shift_start_date && $this->shift_start_date->gt($today)) {
+            return false;
+        }
+        if ($this->shift_end_date && $this->shift_end_date->lt($today)) {
+            return false;
+        }
+
+        $weekday = strtolower(now()->englishDayOfWeek);
+        $days = collect($this->days ?? [])->map(fn ($day) => strtolower((string) $day));
+        if (! $days->contains($weekday) && ! $days->contains(substr($weekday, 0, 3))) {
+            return false;
+        }
+
+        return ! app(\App\Services\AttendanceService::class)->isOffDay($this);
+    }
+
+    /**
+     * Today's progress: scheduled, started, arrived, picked_up, dropped, completed, skipped, absent or not_scheduled.
+     */
+    public function todayStatus(?ShiftDayRun $run = null): string
+    {
+        $run ??= $this->todayRun();
+
+        if ((! $run || $run->status === ShiftDayRun::SCHEDULED) && ! $this->isScheduledToday()) {
+            return 'not_scheduled';
+        }
+
+        return $run?->status ?? ShiftDayRun::SCHEDULED;
     }
 
     public function dayRuns()
@@ -676,11 +745,54 @@ class PickupRequest extends Model
     }
 
     /**
+     * Compact related-model payloads: only what the apps display, never KYC/bank/OTP columns.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function slimUser(?Model $user): ?array
+    {
+        return $user ? [
+            'id' => $user->id,
+            'name' => $user->name,
+            'phone' => $user->phone,
+            'avatar' => $user->avatar,
+        ] : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private static function slimStudent(?Model $student): ?array
+    {
+        return $student ? $student->only([
+            'id', 'name', 'grade', 'school_name', 'school_location',
+            'emergency_name', 'emergency_phone', 'emergency_relation',
+        ]) : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private static function slimVehicle(?Model $vehicle): ?array
+    {
+        return $vehicle ? $vehicle->only(['id', 'name', 'license_plate']) : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function slimPlace(?Model $place): ?array
+    {
+        return $place ? $place->only(['id', 'name', 'latitude', 'longitude']) : null;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toApiArray(string $audience = 'user'): array
     {
         $this->loadMissing(['city', 'area', 'dropArea', 'student', 'driver', 'vehicle', 'stops.area']);
+        $todayRun = $this->todayRun();
 
         return [
             'id' => $this->id,
@@ -688,21 +800,23 @@ class PickupRequest extends Model
             'service_type' => $this->resolvedServiceType(),
             'trip_mode' => $this->tripMode(),
             'trip_mode_label' => $this->tripModeLabel(),
-            'status' => $this->status,
+            'status' => $this->effectiveStatus($todayRun),
+            'today_status' => $this->todayStatus($todayRun),
+            'is_scheduled_today' => $this->isScheduledToday(),
             'parent_id' => $this->parent_id,
-            'parent' => $this->relationLoaded('parent') ? $this->parent : null,
+            'parent' => $this->relationLoaded('parent') ? self::slimUser($this->parent) : null,
             'student_id' => $this->student_id,
-            'student' => $this->student,
+            'student' => self::slimStudent($this->student),
             'driver_id' => $this->driver_id,
-            'driver' => $this->driver,
+            'driver' => self::slimUser($this->driver),
             'vehicle_id' => $this->vehicle_id,
-            'vehicle' => $this->vehicle,
+            'vehicle' => self::slimVehicle($this->vehicle),
             'city_id' => $this->city_id,
-            'city' => $this->city,
+            'city' => self::slimPlace($this->city),
             'area_id' => $this->area_id,
-            'area' => $this->area,
+            'area' => self::slimPlace($this->area),
             'drop_area_id' => $this->drop_area_id,
-            'drop_area' => $this->dropArea,
+            'drop_area' => self::slimPlace($this->dropArea),
             'pickup_point' => $this->pickup_point,
             'pickup_lat' => $this->pickup_lat,
             'pickup_lng' => $this->pickup_lng,
@@ -717,7 +831,7 @@ class PickupRequest extends Model
                 'lng' => $this->pickup_lng,
                 'time' => $this->formatTime($this->pickup_time),
                 'area_id' => $this->area_id,
-                'area' => $this->area,
+                'area' => self::slimPlace($this->area),
             ],
             'drop' => [
                 'point' => $this->drop_point,
@@ -725,7 +839,7 @@ class PickupRequest extends Model
                 'lng' => $this->drop_lng,
                 'time' => $this->formatTime($this->drop_time),
                 'area_id' => $this->drop_area_id,
-                'area' => $this->dropArea,
+                'area' => self::slimPlace($this->dropArea),
             ],
             'stops' => $this->stops->map(fn (PickupRequestStop $stop) => $stop->toApiArray())->values()->all(),
             'journey' => $this->journeyApiArray(),
@@ -741,7 +855,7 @@ class PickupRequest extends Model
             'payment_status' => $this->payment_status ?: self::PAYMENT_UNPAID,
             'payment' => $this->paymentApiArray($audience),
             'tracking' => $this->trackingApiArray(),
-            'today' => $this->todayRunApiArray($audience === 'user'),
+            'today' => $todayRun?->toApiArray($audience === 'user'),
             'passenger_count' => (int) ($this->passenger_count ?: 1),
             'auto_renew' => (bool) $this->auto_renew,
             'renewal_status' => $this->renewal_status ?: 'none',

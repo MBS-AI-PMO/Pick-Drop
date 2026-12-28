@@ -8,6 +8,7 @@
     <h4 class="mb-1">Vehicle Management</h4>
     <p class="text-secondary mb-0">Monitor and manage all vehicles</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'vehicles')" />
 </div>
 
 {{-- Filters + Add Button --}}
@@ -74,7 +75,7 @@
             <th class="ps-4 py-3">#</th>
             <th class="py-3">Vehicle Name</th>
             <th class="py-3">Plate No.</th>
-            <th class="py-3">Type</th>
+            <th class="py-3">Category</th>
             <th class="py-3">Capacity</th>
             <th class="py-3">Driver</th>
             <th class="py-3">Route</th>
@@ -88,7 +89,7 @@
             <td class="ps-4 py-3 text-muted">{{ $vehicles->firstItem() + $loop->index }}</td>
             <td class="py-3 fw-semibold">{{ $vehicle->name }}</td>
             <td class="py-3 text-secondary">{{ $vehicle->license_plate }}</td>
-            <td class="py-3 text-secondary">{{ optional($vehicle->category)->vehicle_name ?? '—' }}</td>
+            <td class="py-3 text-secondary">{{ optional($vehicle->category)->display_name ?? '—' }}</td>
             <td class="py-3 text-secondary">
               {{ optional($vehicle->category)->passenger_capacity ? optional($vehicle->category)->passenger_capacity . ' Seats' : '—' }}
             </td>
@@ -122,7 +123,7 @@
 @endif
                 <button type="button" class="action-btn action-btn-view" title="View"
                   onclick='openDetailsModal(@json(collect($vehicle->toArray())->merge([
-                    "type_name"   => optional($vehicle->category)->vehicle_name,
+                    "type_name"   => optional($vehicle->category)->display_name,
                     "capacity_val"=> optional($vehicle->category)->passenger_capacity,
                     "driver_name" => optional($vehicle->driver)->name
                   ])), false)'>
@@ -130,7 +131,7 @@
                 </button>
                 <button type="button" class="action-btn action-btn-edit" title="Edit"
                   onclick='openDetailsModal(@json(collect($vehicle->toArray())->merge([
-                    "type_name"   => optional($vehicle->category)->vehicle_name,
+                    "type_name"   => optional($vehicle->category)->display_name,
                     "capacity_val"=> optional($vehicle->category)->passenger_capacity,
                     "driver_name" => optional($vehicle->driver)->name
                   ])), true)'>
@@ -188,14 +189,9 @@
               <input type="text" name="license_plate" class="form-control" placeholder="e.g. ABC-1234" required>
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-semibold">Type</label>
+              <label class="form-label fw-semibold">Vehicle Category</label>
               <select name="vehicle_type_id" id="add_vehicle_type" class="form-select">
-                <option value="">Select type</option>
-                @foreach($types as $type)
-                  <option value="{{ $type->id }}" data-capacity="{{ $type->passenger_capacity }}">
-                    {{ $type->vehicle_name }}
-                  </option>
-                @endforeach
+                @include('pickdrop.vehicles.partials.category-options')
               </select>
             </div>
             <div class="col-md-6">
@@ -299,7 +295,7 @@
               <div class="fw-semibold text-break" id="vDetailPlate">—</div>
             </div>
             <div class="col-6">
-              <label class="form-label mb-1">Type</label>
+              <label class="form-label mb-1">Category</label>
               <div class="fw-semibold text-break" id="vDetailType">—</div>
             </div>
             <div class="col-6">
@@ -339,12 +335,9 @@
                 <input type="text" name="license_plate" id="vEditPlate" class="form-control" required>
               </div>
               <div class="col-md-6">
-                <label class="form-label fw-semibold">Type</label>
+                <label class="form-label fw-semibold">Vehicle Category</label>
                 <select name="vehicle_type_id" id="vEditType" class="form-select">
-                  <option value="">Select type</option>
-                  @foreach($types as $type)
-                    <option value="{{ $type->id }}">{{ $type->vehicle_name }}</option>
-                  @endforeach
+                  @include('pickdrop.vehicles.partials.category-options')
                 </select>
               </div>
               <div class="col-md-6">
@@ -424,7 +417,7 @@
 
     document.getElementById('vDetailName').textContent     = vehicle.name        || '—';
     document.getElementById('vDetailPlate').textContent    = vehicle.license_plate || '—';
-    document.getElementById('vDetailType').textContent     = vehicle.category?.vehicle_name   || '—';
+    document.getElementById('vDetailType').textContent     = vehicle.type_name || vehicle.category?.display_name || vehicle.category?.vehicle_name || '—';
     document.getElementById('vDetailCapacity').textContent = vehicle.category?.passenger_capacity ? vehicle.category.passenger_capacity + ' Seats' : '—';
     document.getElementById('vDetailDriver').textContent   = vehicle.driver_name || '—';
     document.getElementById('vDetailRoute').textContent    = vehicle.route_id    || '—';

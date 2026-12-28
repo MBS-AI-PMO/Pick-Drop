@@ -38,8 +38,8 @@ class CancellationService
         $remainingDays = max(0, $expectedDays - $completedDays - $skippedDays - $holidayDays);
 
         return [
-            'allowed' => !in_array($pickupRequest->status, ['picked_up', 'dropped', 'completed'], true),
-            'booking_status' => $pickupRequest->status,
+            'allowed' => !in_array($pickupRequest->effectiveStatus(), ['picked_up', 'dropped', 'completed'], true),
+            'booking_status' => $pickupRequest->effectiveStatus(),
             'payment_status' => $pickupRequest->payment_status ?: PickupRequest::PAYMENT_UNPAID,
             'cancel_hours' => $hours,
             'fee_percent' => $percent,
@@ -58,7 +58,7 @@ class CancellationService
 
     public function cancel(PickupRequest $pickupRequest, User $by): PickupRequest
     {
-        if (in_array($pickupRequest->status, ['picked_up', 'dropped', 'completed'], true)) {
+        if (in_array($pickupRequest->effectiveStatus(), ['picked_up', 'dropped', 'completed'], true)) {
             throw new RuntimeException('Request cannot be cancelled after today\'s trip started.');
         }
 

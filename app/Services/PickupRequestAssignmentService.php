@@ -56,6 +56,7 @@ class PickupRequestAssignmentService
             $row->status = 'accepted';
             $row->assignment_source = $source;
             $row->match_expires_at = null;
+            $this->startShiftWindowFromToday($row);
             $row->save();
 
             DriverPickupRequestRejection::query()
@@ -107,6 +108,29 @@ class PickupRequestAssignmentService
         );
 
         return $updated;
+    }
+
+    /**
+     * The shift window is quoted (and paid) when the request is created, but the
+     * service only begins once a driver accepts. If the request waited past its
+     * start date, slide the same-length window forward to start today; otherwise
+     * completeEndedShifts() would close it within minutes of acceptance and the
+     * customer would lose days they paid for. Amounts are left as paid.
+     */
+    private function startShiftWindowFromToday(PickupRequest $row): void
+    {
+        $today = now()->startOfDay();
+
+        if (!$row->shift_start_date || $row->shift_start_date->copy()->startOfDay()->gte($today)) {
+            return;
+        }
+
+        $months = max(ShiftFareService::MIN_MONTHS, (int) ($row->duration_months ?: ShiftFareService::MIN_MONTHS));
+
+        $row->shift_start_date = $today->toDateString();
+        $row->shift_end_date = $today->copy()->addMonths($months)->subDay()->toDateString();
+        $row->scheduled_date = $today->toDateString();
+        $row->driver_payout_due_on = $today->copy()->addMonth()->subDay()->toDateString();
     }
 
     /**

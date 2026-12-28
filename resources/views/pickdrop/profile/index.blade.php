@@ -51,6 +51,11 @@
     color: #64748b;
     line-height: 1.45;
   }
+  .pd-avatar-edit { position: relative; flex: 0 0 64px; width: 64px; height: 64px; }
+  .pd-avatar-img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; display: block; }
+  .pd-avatar-fallback { background: #1f4e79; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; }
+  .pd-avatar-btn { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; margin: 0; border-radius: 50%; background: #fff; color: #374151; border: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,.12); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .pd-avatar-btn:hover { color: #1f4e79; }
   .profile-admin-row {
     min-height: 52px;
   }
@@ -83,12 +88,30 @@
     <div class="card profile-card">
       <div class="card-body">
         <div class="d-flex align-items-center gap-3 mb-3">
-          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:56px;height:56px;font-size:22px;">
-            {{ strtoupper(substr($user->name, 0, 1)) }}
+          <div class="pd-avatar-edit">
+            @if($user->avatarUrl())
+              <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="pd-avatar-img">
+            @else
+              <div class="pd-avatar-img pd-avatar-fallback">{{ strtoupper(substr($user->name, 0, 1)) }}</div>
+            @endif
+            <form action="{{ route('profile.avatar') }}" method="POST" enctype="multipart/form-data" id="avatarForm">
+              @csrf
+              <label class="pd-avatar-btn" title="Change photo" for="avatarInput"><i data-lucide="camera" style="width:13px;height:13px;"></i></label>
+              <input type="file" name="avatar" id="avatarInput" accept="image/png,image/jpeg,image/webp" hidden onchange="document.getElementById('avatarForm').submit()">
+            </form>
           </div>
-          <div>
+          <div class="min-w-0">
             <h6 class="mb-1">{{ $user->name }}</h6>
-            <p class="text-secondary mb-0">{{ $user->email }}</p>
+            <p class="text-secondary mb-1">{{ $user->email }}</p>
+            @if($user->avatar)
+              <form action="{{ route('profile.avatar.remove') }}" method="POST" class="d-inline">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-link p-0 small text-danger text-decoration-none">Remove photo</button>
+              </form>
+            @else
+              <span class="small text-secondary">JPG, PNG or WebP, up to 2 MB</span>
+            @endif
           </div>
         </div>
 
@@ -295,7 +318,7 @@
                 </span>
                 @if(! $admin->isSuperAdmin())
                   <button type="button" class="btn btn-sm btn-outline-primary" onclick='openEditAdminModal(@json($admin))'>Edit</button>
-                  <form action="{{ route('profile.admins.destroy', $admin) }}" method="POST" onsubmit="return confirm('Remove this admin?');">
+                  <form action="{{ route('profile.admins.destroy', $admin) }}" method="POST" onsubmit="return confirmAction(event, this, 'Remove this admin?');">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>

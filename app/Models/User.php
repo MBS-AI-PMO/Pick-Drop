@@ -21,6 +21,8 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'avatar',
+        'terms_accepted_at',
         'email',
         'phone',
         'password',
@@ -324,6 +326,11 @@ class User extends Authenticatable
     /**
      * Profile picture URL from the verified KYC selfie (parent/self or driver).
      */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar ? asset("storage/".$this->avatar) : null;
+    }
+
     public function profilePhotoUrl(): ?string
     {
         if ($this->isParentSelf()) {

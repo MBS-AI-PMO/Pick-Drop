@@ -184,7 +184,7 @@
                   </div>
                   <div class="d-flex gap-1">
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editRouteStopModal{{ $stop->id }}">Edit</button>
-                    <form method="POST" action="{{ route('routes.stops.destroy', [$route, $stop]) }}" onsubmit="return confirm('Remove this stop?')">
+                    <form method="POST" action="{{ route('routes.stops.destroy', [$route, $stop]) }}" onsubmit="return confirmAction(event, this, 'Remove this stop?')">
                       @csrf
                       @method('DELETE')
                       <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
@@ -326,7 +326,7 @@
         </div>
         <div class="card-body">
           <p class="text-secondary fs-13px mb-3">Deleting this route will remove all associated stop and student assignments permanently.</p>
-          <form method="POST" action="{{ route('routes.destroy', $route) }}" onsubmit="return confirm('Delete this route permanently?');">
+          <form method="POST" action="{{ route('routes.destroy', $route) }}" onsubmit="return confirmAction(event, this, 'Delete this route permanently?');">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-outline-danger w-100">

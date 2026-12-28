@@ -8,9 +8,12 @@
     <h4 class="mb-1">Driver Payments</h4>
     <p class="text-secondary mb-0">Review driver payment requests, generate shift-wise bills, and record payouts.</p>
   </div>
-  <button type="button" class="btn btn-primary" id="newDriverBillBtn" data-bs-toggle="modal" data-bs-target="#newDriverBillModal">
-    <i data-lucide="plus" class="icon-sm me-1"></i> New driver bill
-  </button>
+  <div class="d-flex gap-2">
+    <x-clear-all :action="route('sections.clear', 'driver-bills')" />
+    <button type="button" class="btn btn-primary" id="newDriverBillBtn" data-bs-toggle="modal" data-bs-target="#newDriverBillModal">
+      <i data-lucide="plus" class="icon-sm me-1"></i> New driver bill
+    </button>
+  </div>
 </div>
 
 <ul class="nav nav-pills gap-2 mb-4">

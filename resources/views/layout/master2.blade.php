@@ -16,7 +16,7 @@ License: You must have a valid license to legally use this template for your pro
 	<meta name="author" content="NobleUI">
 	<meta name="keywords" content="nobleui, bootstrap, bootstrap 5, bootstrap5, admin, dashboard, template, responsive, css, sass, html, laravel, theme, front-end, ui kit, web">
 
-  <title>PickDrop Admin Dashboard </title>
+  <title>{{ $portal->portalName() }}</title>
 
   <!-- color-modes:js -->
   @vite(['resources/js/pages/color-modes.js'])
@@ -36,7 +36,7 @@ License: You must have a valid license to legally use this template for your pro
   <!-- CSRF Token -->
   <meta name="_token" content="{{ csrf_token() }}">
   
-  <link rel="shortcut icon" href="{{ asset('/favicon.ico') }}">
+  <link rel="shortcut icon" href="{{ $portal->faviconUrl() }}">
 
   <!-- Splash Screen -->
   <link href="{{ asset('splash-screen.css') }}" rel="stylesheet" />
@@ -58,26 +58,26 @@ License: You must have a valid license to legally use this template for your pro
       }
 
       .auth-page {
-        width: calc(100vw - 32px) !important;
-        max-width: calc(100vw - 32px);
+        width: 100% !important;
+        max-width: 100%;
         min-width: 0;
       }
 
       .auth-page > [class*="col-"] {
-        width: calc(100vw - 32px);
-        max-width: calc(100vw - 32px);
+        width: 100%;
+        max-width: 100%;
         min-width: 0;
         padding-left: 0;
         padding-right: 0;
       }
 
       .auth-page .auth-card {
-        width: calc(100vw - 32px);
-        max-width: calc(100vw - 32px);
+        width: 100%;
+        max-width: 100%;
       }
 
       .auth-page .auth-form-wrapper {
-        padding: 2rem 1.25rem;
+        padding: 1.75rem 1.15rem;
       }
 
       .auth-page .input-group,
@@ -94,6 +94,7 @@ License: You must have a valid license to legally use this template for your pro
   @stack('style')
 </head>
 <body data-base-url="{{route('dashboard')}}">
+<a href="#main-content" class="visually-hidden-focusable" style="position:absolute;left:8px;top:8px;z-index:5000;padding:10px 16px;background:#1d4ed8;color:#fff;border-radius:6px;">Skip to main content</a>
 
   <script>
     // Create splash screen container
@@ -115,7 +116,7 @@ License: You must have a valid license to legally use this template for your pro
 
   <div class="main-wrapper" id="app">
     <div class="page-wrapper full-page">
-      <div class="page-content container-xxl d-flex align-items-center justify-content-center">
+      <div id="main-content" tabindex="-1" class="page-content container-xxl d-flex align-items-center justify-content-center">
         @yield('content')
       </div>
     </div>
@@ -137,5 +138,6 @@ License: You must have a valid license to legally use this template for your pro
     @stack('custom-scripts')
     @include('layout.partials.password-toggle')
     @include('layout.partials.form-errors')
+@include('layout.partials.cookie-consent')
 </body>
 </html>

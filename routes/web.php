@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DriverMonthlyPaymentController;
 use App\Http\Controllers\DriverPayrollController;
 use App\Http\Controllers\DriverVerificationController;
 use App\Http\Controllers\FleetController;
@@ -17,9 +18,14 @@ use App\Http\Controllers\PaymentSettingController;
 use App\Http\Controllers\PickDropChargeController;
 use App\Http\Controllers\PickupRequestController;
 use App\Http\Controllers\PlatformSettingController;
+use App\Http\Controllers\PortalSettingController;
+use App\Http\Controllers\MailSettingController;
+use App\Http\Controllers\LegalController;
+use App\Http\Controllers\DataDeletionRequestController;
+use App\Http\Controllers\EmailTemplateController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SchoolController;
-use App\Http\Controllers\SchoolRouteController;
+use App\Http\Controllers\SectionClearController;
 use App\Http\Controllers\SosAlertController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\VehicleController;
@@ -32,9 +38,20 @@ Route::get('/', function () {
     return view('pages.auth.login');
 });
 
+// Public legal pages (no login needed).
+Route::get('/privacy-policy', [LegalController::class, 'show'])->defaults('page', 'privacy')->name('legal.privacy');
+Route::get('/terms-and-conditions', [LegalController::class, 'show'])->defaults('page', 'terms')->name('legal.terms');
+Route::get('/refund-policy', [LegalController::class, 'show'])->defaults('page', 'refund')->name('legal.refund');
+Route::get('/cookie-policy', [LegalController::class, 'show'])->defaults('page', 'cookies')->name('legal.cookies');
+Route::get('/email/unsubscribe', [LegalController::class, 'unsubscribe'])->middleware('signed')->name('email.unsubscribe');
+Route::get('/data-deletion', [LegalController::class, 'deletionForm'])->name('legal.data-deletion');
+Route::post('/data-deletion', [LegalController::class, 'deletionStore'])->middleware('throttle:5,1')->name('legal.data-deletion.store');
+
 // Protected Admin Routes
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/sections/{section}/clear', SectionClearController::class)->name('sections.clear');
 
     // PickDrop Domain Routes
     Route::resource('users', \App\Http\Controllers\UserController::class)->except(['create', 'show', 'edit']);
@@ -60,10 +77,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/pickup-requests/{pickupRequest}/assign', [PickupRequestController::class, 'assignDriver'])->name('pickup-requests.assign');
     Route::post('/pickup-requests/{pickupRequest}/cover', [PickupRequestController::class, 'assignCover'])->name('pickup-requests.cover');
     Route::get('/issues', [AdminIssueController::class, 'index'])->name('issues.index');
+    Route::post('/issues/titles', [AdminIssueController::class, 'storeTitle'])->name('issues.titles.store');
+    Route::delete('/issues/titles/{issueCategory}', [AdminIssueController::class, 'destroyTitle'])->name('issues.titles.destroy');
+    Route::post('/issues/clear', [AdminIssueController::class, 'clear'])->name('issues.clear');
     Route::get('/issues/{issueReport}', [AdminIssueController::class, 'show'])->name('issues.show');
     Route::post('/issues/{issueReport}/status', [AdminIssueController::class, 'updateStatus'])->name('issues.status');
     Route::delete('/issues/{issueReport}', [AdminIssueController::class, 'destroy'])->name('issues.destroy');
-    Route::post('/issues/clear', [AdminIssueController::class, 'clear'])->name('issues.clear');
     Route::get('/sos', [SosAlertController::class, 'index'])->name('sos.index');
     Route::get('/sos/{sosAlert}', [SosAlertController::class, 'show'])->name('sos.show');
     Route::post('/sos/{sosAlert}/acknowledge', [SosAlertController::class, 'acknowledge'])->name('sos.acknowledge');
@@ -83,6 +102,19 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/schools/{school}', [SchoolController::class, 'update'])->name('schools.update');
         Route::delete('/schools/{school}', [SchoolController::class, 'destroy'])->name('schools.destroy');
     });
+    Route::get('/portal-settings', [PortalSettingController::class, 'edit'])->name('portal-settings.edit');
+    Route::put('/portal-settings', [PortalSettingController::class, 'update'])->name('portal-settings.update');
+    Route::get('/mail-settings', [MailSettingController::class, 'edit'])->name('mail-settings.edit');
+    Route::put('/mail-settings', [MailSettingController::class, 'update'])->name('mail-settings.update');
+    Route::post('/mail-settings/test', [MailSettingController::class, 'test'])->name('mail-settings.test');
+    Route::get('/email-templates', [EmailTemplateController::class, 'index'])->name('email-templates.index');
+    Route::get('/email-templates/{key}', [EmailTemplateController::class, 'edit'])->name('email-templates.edit');
+    Route::put('/email-templates/{key}', [EmailTemplateController::class, 'update'])->name('email-templates.update');
+    Route::post('/email-templates/{key}/reset', [EmailTemplateController::class, 'reset'])->name('email-templates.reset');
+    Route::post('/email-templates/{key}/test', [EmailTemplateController::class, 'test'])->name('email-templates.test');
+    Route::get('/data-requests', [DataDeletionRequestController::class, 'index'])->name('data-requests.index');
+    Route::put('/data-requests/{dataRequest}', [DataDeletionRequestController::class, 'update'])->name('data-requests.update');
+    Route::delete('/data-requests/{dataRequest}', [DataDeletionRequestController::class, 'destroy'])->name('data-requests.destroy');
     Route::get('/platform-settings', [PlatformSettingController::class, 'edit'])->name('platform-settings.edit');
     Route::put('/platform-settings', [PlatformSettingController::class, 'update'])->name('platform-settings.update');
     Route::get('/parent-self-verifications', [ParentSelfVerificationController::class, 'index'])->name('parent-self-verifications.index');
@@ -107,7 +139,6 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('vehicle-categories', \App\Http\Controllers\VehicleCategoryController::class)->except(['create', 'show', 'edit']);
     Route::get('/locations/cities', [LocationController::class, 'citiesIndex'])->name('locations.cities.index');
     Route::get('/locations/areas', [LocationController::class, 'areasIndex'])->name('locations.areas.index');
-    Route::get('/locations/points', [LocationController::class, 'pointsIndex'])->name('locations.points.index');
     Route::get('/locations/map-search', [LocationController::class, 'searchMapLocations'])->name('locations.map-search');
     Route::post('/locations/cities', [LocationController::class, 'storeCity'])->name('locations.cities.store');
     Route::post('/locations/cities/import', [LocationController::class, 'importCities'])->name('locations.cities.import');
@@ -116,18 +147,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/locations/areas', [LocationController::class, 'storeArea'])->name('locations.areas.store');
     Route::put('/locations/areas/{area}', [LocationController::class, 'updateArea'])->name('locations.areas.update');
     Route::delete('/locations/areas/{area}', [LocationController::class, 'destroyArea'])->name('locations.areas.destroy');
-    Route::post('/locations/points', [LocationController::class, 'storePoint'])->name('locations.points.store');
-    Route::put('/locations/points/{point}', [LocationController::class, 'updatePoint'])->name('locations.points.update');
-    Route::delete('/locations/points/{point}', [LocationController::class, 'destroyPoint'])->name('locations.points.destroy');
-    Route::get('/routes', [SchoolRouteController::class, 'index'])->name('routes.index');
-    Route::get('/routes/create', [SchoolRouteController::class, 'create'])->name('routes.create');
-    Route::post('/routes', [SchoolRouteController::class, 'store'])->name('routes.store');
-    Route::get('/routes/{route}/edit', [SchoolRouteController::class, 'edit'])->name('routes.edit');
-    Route::put('/routes/{route}', [SchoolRouteController::class, 'update'])->name('routes.update');
-    Route::delete('/routes/{route}', [SchoolRouteController::class, 'destroy'])->name('routes.destroy');
-    Route::post('/routes/{route}/stops', [SchoolRouteController::class, 'storeStop'])->name('routes.stops.store');
-    Route::put('/routes/{route}/stops/{stop}', [SchoolRouteController::class, 'updateStop'])->name('routes.stops.update');
-    Route::delete('/routes/{route}/stops/{stop}', [SchoolRouteController::class, 'destroyStop'])->name('routes.stops.destroy');
     Route::get('/payments', [InvoiceController::class, 'index'])->name('payments.index');
     Route::get('/payments/screenshots', [InvoiceController::class, 'screenshots'])->name('payments.screenshots');
     Route::post('/payments/payments/{payment}/receipt', [InvoiceController::class, 'updateReceipt'])->name('payments.receipt');
@@ -159,6 +178,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/payrolls/{payroll}/pay', [\App\Http\Controllers\MonthlyDriverPayrollController::class, 'pay'])->name('payrolls.pay');
     Route::get('/profile', [ProfileController::class, 'index'])->name('general.profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar');
+    Route::delete('/profile/avatar', [ProfileController::class, 'removeAvatar'])->name('profile.avatar.remove');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::middleware('super.admin')->group(function () {
         Route::post('/profile/admins', [ProfileController::class, 'storeAdmin'])->name('profile.admins.store');
@@ -174,7 +195,14 @@ Route::middleware(['auth'])->group(function () {
 
         return redirect($query ? $target.'?'.$query : $target, 301);
     })->where('any', '.*');
-    Route::get('/driver-payments', [DriverPayrollController::class, 'index'])->name('driver-payroll.index');
+    Route::get('/driver-payments', [DriverMonthlyPaymentController::class, 'index'])->name('driver-payroll.index');
+    Route::post('/driver-payments/invoices', [DriverMonthlyPaymentController::class, 'store'])->name('driver-payments.invoices.store');
+    Route::get('/driver-payments/invoices/{invoice}/pdf', [DriverMonthlyPaymentController::class, 'pdf'])
+        ->whereNumber('invoice')
+        ->name('driver-payments.invoices.pdf');
+    Route::post('/driver-payments/invoices/{invoice}/paid', [DriverMonthlyPaymentController::class, 'markPaid'])
+        ->whereNumber('invoice')
+        ->name('driver-payments.invoices.pay');
     Route::get('/driver-payments/drivers/{user}', [DriverPayrollController::class, 'driver'])->name('driver-payroll.driver');
     Route::get('/driver-payments/drivers/{user}/bill-options', [DriverPayrollController::class, 'billOptions'])->name('driver-payroll.bill-options');
     Route::post('/driver-payments/generate', [DriverPayrollController::class, 'generate'])->name('driver-payroll.generate');
@@ -253,5 +281,5 @@ Route::get('/clear-cache', function () {
 // Keep {page} required so this never steals the real "/" login route.
 // self/, parent/, and driver/ are mobile APIs (with or without the /api prefix).
 Route::get('/{page}', function () {
-    return View::make('pages.error.404');
+    return response()->view('pages.error.404', [], 404);
 })->where('page', '^(?!api/|self/|parent/|driver/).+$');

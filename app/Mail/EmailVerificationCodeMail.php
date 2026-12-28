@@ -26,18 +26,17 @@ class EmailVerificationCodeMail extends Mailable
     {
         return new Envelope(
             from: $this->pickDropFrom(),
-            subject: 'Verify Your Email Address'
+            subject: $this->templateSubject('email-verification-code', $this->vars())
         );
     }
 
     public function content(): Content
     {
-        return new Content(
-            view: 'mail.email-verification-code',
-            with: [
-                'code' => $this->code,
-                'userName' => $this->userName,
-            ],
-        );
+        return $this->templateContent('email-verification-code', $this->vars());
+    }
+
+    private function vars(): array
+    {
+        return ['name' => $this->userName, 'code' => $this->code];
     }
 }

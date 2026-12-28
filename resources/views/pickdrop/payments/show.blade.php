@@ -191,7 +191,7 @@
                         <form method="POST" action="{{ route('payments.confirm-bank', $payment) }}">
                           @csrf
                           <button type="submit" class="action-btn action-btn-add" title="Confirm"
-                                  onclick="return confirm('Confirm this bank transfer? A receipt will be emailed.')">
+                                  onclick="return confirmAction(event, this, 'Confirm this bank transfer? A receipt will be emailed.')">
                             <i data-lucide="check"></i>
                           </button>
                         </form>
@@ -265,7 +265,7 @@
           <label class="form-label">Note</label>
           <textarea name="notes" class="form-control mb-3" rows="2" placeholder="Optional">{{ old('notes') }}</textarea>
           <button class="btn btn-dark w-100" type="submit"
-                  onclick="return confirm('Mark this bank payment as received and email the invoice?')">
+                  onclick="return confirmAction(event, this, 'Mark this bank payment as received and email the invoice?')">
             Mark received &amp; email invoice
           </button>
         </form>
@@ -273,7 +273,7 @@
     </div>
     <form method="POST" action="{{ route('payments.cancel', $invoice) }}">
       @csrf
-      <button class="btn btn-outline-dark w-100" onclick="return confirm('Cancel this invoice?')">Cancel invoice</button>
+      <button class="btn btn-outline-dark w-100" onclick="return confirmAction(event, this, 'Cancel this invoice?')">Cancel invoice</button>
     </form>
   </div>
   @endif

@@ -48,13 +48,17 @@ class StudentController extends BaseApiController
                 'emergency_name' => ['nullable', 'string', 'max:255'],
                 'emergency_phone' => ['nullable', 'string', 'max:30'],
                 'emergency_relation' => ['nullable', 'string', 'max:50'],
+                'guardian_consent' => ['nullable', 'boolean'],
             ]);
+            $consent = $request->boolean('guardian_consent');
+            unset($validated['guardian_consent']);
 
             $validated = $this->applySelectedInstitution($validated);
 
             $student = Student::create(array_merge($validated, [
                 'parent_id' => $request->user()->id,
                 'status' => 'active',
+                'guardian_consent_at' => $consent ? now() : null,
             ]));
             $student->load(['city', 'pickupArea', 'school']);
             $user = $request->user()->fresh();

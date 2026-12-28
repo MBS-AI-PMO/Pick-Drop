@@ -428,7 +428,6 @@
           </li>
         @endforelse
       </ol>
-      <a href="{{ route('routes.index') }}" class="dsh-card__foot">View all routes</a>
     </section>
   </div>
 
@@ -545,7 +544,7 @@
     --text: #15171c;
     --text-2: #42454c;
     --muted: #6d7177;
-    --faint: #9b9ea3;
+    --faint: #6f737b;
     --link: #1f4e79;
     --radius: 8px;
     --gap: 16px;
@@ -553,7 +552,9 @@
     font-size: 12.5px;
     color: var(--text);
     padding: 2px 0 10px;
+    display: flex; flex-direction: column; gap: var(--gap);
   }
+  .dsh > * { margin-top: 0; margin-bottom: 0; }
   [data-bs-theme="dark"] .dsh {
     --surface: var(--pd-theme-card, #1b1e24);
     --subtle: rgba(255, 255, 255, .035);
@@ -590,7 +591,7 @@
   /* Page header -- plain text, no card, no gradient */
   .dsh-head {
     display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px;
-    margin-bottom: var(--gap); animation: dshIn .75s cubic-bezier(0.33, 0, 0.2, 1) .08s backwards;
+    animation: dshIn .75s cubic-bezier(0.33, 0, 0.2, 1) .08s backwards;
   }
   .dsh-head__date { font-size: 12px; color: var(--muted); }
   .dsh-head h1 { margin: 4px 0 2px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--text); }
@@ -639,8 +640,8 @@
   .dsh-card__foot:hover { background: var(--subtle); }
 
   /* Grid */
-  .dsh-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
-  .dsh-grid { display: grid; gap: var(--gap); margin-bottom: var(--gap); align-items: start; }
+  .dsh-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+  .dsh-grid { display: grid; gap: var(--gap); align-items: stretch; }
   .dsh-grid--8-4 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .dsh-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
 
@@ -987,9 +988,10 @@
   }
   @media (max-width: 991px) {
     .dsh-grid--8-4, .dsh-grid--3 { grid-template-columns: minmax(0, 1fr); }
-    .dsh-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .dsh-stat:nth-child(3) { border-left: 1px solid var(--line); }
-    .dsh-stat:nth-child(n+3) { border-top: 0; }
+    .dsh-kpis, .dsh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dsh-stat:nth-child(3) { border-left: 0; }
+    .dsh-stat:nth-child(odd) { border-left: 0; }
+    .dsh-stat:nth-child(n+3) { border-top: 1px solid var(--line); }
   }
   @media (max-width: 767px) {
     .dsh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -197,7 +197,7 @@ class VerificationController extends BaseApiController
     {
         $name = $prefix . '_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
 
-        return $file->storeAs($dir, $name, 'public');
+        return \App\Services\ImageShrinker::store($file, $dir, $name);
     }
 
     private function normalizeCnic(string $cnic): string

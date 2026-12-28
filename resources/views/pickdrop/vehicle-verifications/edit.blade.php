@@ -8,7 +8,7 @@
     <p class="text-secondary mb-0">{{ $verification->vehicle_name }} · {{ $verification->user?->name ?? 'Driver' }}</p>
   </div>
   <div>
-    <a href="{{ route('vehicle-verifications.show', $verification) }}" class="btn btn-outline-secondary">Cancel</a>
+    <a href="{{ $listUrl }}" class="btn btn-outline-secondary">Cancel</a>
   </div>
 </div>
 
@@ -29,10 +29,14 @@
           <label class="form-label fw-semibold">Vehicle Category <span class="text-danger">*</span></label>
           <select name="vehicle_category_id" class="form-select" required>
             <option value="">Select category</option>
-            @foreach($categories as $category)
-              <option value="{{ $category->id }}" @selected((string) old('vehicle_category_id', $verification->vehicle_category_id) === (string) $category->id)>
-                {{ $category->vehicle_name }}
-              </option>
+            @foreach($categories->groupBy(fn ($category) => $category->vehicle_type ?: 'Other') as $group => $items)
+              <optgroup label="{{ $group }}">
+                @foreach($items as $category)
+                  <option value="{{ $category->id }}" @selected((string) old('vehicle_category_id', $verification->vehicle_category_id) === (string) $category->id)>
+                    {{ $category->display_name }}
+                  </option>
+                @endforeach
+              </optgroup>
             @endforeach
           </select>
           @error('vehicle_category_id')<div class="text-danger small">{{ $message }}</div>@enderror
@@ -120,7 +124,7 @@
   </div>
 
   <div class="d-flex justify-content-end gap-2 mb-4">
-    <a href="{{ route('vehicle-verifications.show', $verification) }}" class="btn btn-light">Cancel</a>
+    <a href="{{ $listUrl }}" class="btn btn-light">Cancel</a>
     <button type="submit" class="btn btn-primary px-4">
       <i data-lucide="save" class="icon-xs"></i>
       Save Changes
@@ -128,10 +132,71 @@
   </div>
 </form>
 
+<div class="card mb-4">
+  <div class="card-header"><h6 class="mb-0">Verification Status</h6></div>
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <form method="POST" action="{{ route('vehicle-verifications.status', $verification) }}">
+        @csrf
+        <input type="hidden" name="return" value="{{ request('return') }}">
+        <input type="hidden" name="status" value="approved">
+        <button type="submit" class="btn btn-primary"
+                {{ $verification->status === 'approved' ? 'disabled' : '' }}
+                onclick="return confirmAction(event, this, 'Accept this vehicle verification?')">
+          <i data-lucide="check" class="icon-xs"></i>
+          Accept
+        </button>
+      </form>
+
+      <form method="POST" action="{{ route('vehicle-verifications.status', $verification) }}">
+        @csrf
+        <input type="hidden" name="return" value="{{ request('return') }}">
+        <input type="hidden" name="status" value="pending">
+        <button type="submit" class="btn btn-outline-secondary"
+                {{ $verification->status === 'pending' ? 'disabled' : '' }}
+                onclick="return confirmAction(event, this, 'Move this vehicle verification back to pending?')">
+          <i data-lucide="clock" class="icon-xs"></i>
+          Pending
+        </button>
+      </form>
+    </div>
+
+    <form method="POST" action="{{ route('vehicle-verifications.status', $verification) }}">
+      @csrf
+      <input type="hidden" name="return" value="{{ request('return') }}">
+      <input type="hidden" name="status" value="rejected">
+      <label class="form-label">Decline Reason</label>
+      <textarea name="rejection_reason" class="form-control mb-3" rows="3"
+                {{ $verification->status === 'rejected' ? 'disabled' : 'required' }}
+                placeholder="Explain why this vehicle submission was declined...">{{ old('rejection_reason') }}</textarea>
+      @error('rejection_reason')
+        <div class="text-danger small mb-2">{{ $message }}</div>
+      @enderror
+      <button type="submit" class="btn btn-outline-danger"
+              {{ $verification->status === 'rejected' ? 'disabled' : '' }}
+              onclick="return confirmAction(event, this, 'Decline this vehicle verification?')">
+        <i data-lucide="x" class="icon-xs"></i>
+        Decline
+      </button>
+    </form>
+  </div>
+</div>
+
 @endsection
 
 @push('custom-scripts')
 <script>
+  @if(session('success'))
+  Swal.fire({
+    icon: 'success',
+    title: 'Updated',
+    text: @json(session('success')),
+    confirmButtonText: 'OK',
+    confirmButtonColor: '#1f4e79',
+    customClass: { popup: 'rounded-4' }
+  });
+  @endif
+
   @if(session('error'))
   Swal.fire({
     icon: 'error',

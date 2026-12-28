@@ -8,6 +8,7 @@
     <h4 class="mb-1">Route Management</h4>
     <p class="text-secondary mb-0">Create and manage transportation routes</p>
   </div>
+  <x-clear-all :action="route('sections.clear', 'routes')" />
 </div>
 
 {{-- Filters + Create Button (match users index style) --}}

@@ -39,16 +39,35 @@
           @error('date_of_birth')<div class="text-danger small">{{ $message }}</div>@enderror
         </div>
         <div class="col-md-6">
-          <label class="form-label fw-semibold">City <span class="text-danger">*</span></label>
-          <select name="city_id" class="form-select" required>
-            <option value="">Select city</option>
-            @foreach($cities as $city)
-              <option value="{{ $city->id }}" @selected((string) old('city_id', $verification->city_id) === (string) $city->id)>
-                {{ $city->name }}
-              </option>
-            @endforeach
-          </select>
-          @error('city_id')<div class="text-danger small">{{ $message }}</div>@enderror
+          <label class="form-label fw-semibold">City</label>
+          <input type="text" class="form-control" value="{{ $assignedCity?->name ?? '—' }}" readonly>
+          <div class="text-secondary small mt-1">Assigned city. This cannot be changed.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Service Areas @if($serviceAreas->isNotEmpty())<span class="text-danger">*</span>@endif</label>
+          @if(!$assignedCity)
+            <div class="text-muted">No city is assigned, so service areas cannot be selected.</div>
+          @elseif($serviceAreas->isEmpty())
+            <div class="text-muted">No service areas are available in {{ $assignedCity->name }}.</div>
+          @else
+            @php
+              $selectedAreaIds = array_map('strval', (array) old('service_areas', $verification->user?->service_areas ?? []));
+            @endphp
+            <div class="text-secondary small mb-2">Select the areas this driver serves in {{ $assignedCity->name }}.</div>
+            <div class="row g-2">
+              @foreach($serviceAreas as $area)
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="service_areas[]" value="{{ $area->id }}" id="serviceArea{{ $area->id }}"
+                           @checked(in_array((string) $area->id, $selectedAreaIds, true))>
+                    <label class="form-check-label" for="serviceArea{{ $area->id }}">{{ $area->name }}</label>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+          @endif
+          @error('service_areas')<div class="text-danger small">{{ $message }}</div>@enderror
+          @error('service_areas.*')<div class="text-danger small">{{ $message }}</div>@enderror
         </div>
         <div class="col-12">
           <label class="form-label fw-semibold">Address <span class="text-danger">*</span></label>
@@ -138,7 +157,7 @@
         <input type="hidden" name="status" value="approved">
         <button type="submit" class="btn btn-primary"
                 {{ $verification->status === 'approved' ? 'disabled' : '' }}
-                onclick="return confirm('Accept this driver verification?')">
+                onclick="return confirmAction(event, this, 'Accept this driver verification?')">
           <i data-lucide="check" class="icon-xs"></i>
           Accept
         </button>
@@ -150,7 +169,7 @@
         <input type="hidden" name="status" value="pending">
         <button type="submit" class="btn btn-outline-secondary"
                 {{ $verification->status === 'pending' ? 'disabled' : '' }}
-                onclick="return confirm('Move this verification back to pending?')">
+                onclick="return confirmAction(event, this, 'Move this verification back to pending?')">
           <i data-lucide="clock" class="icon-xs"></i>
           Pending
         </button>
@@ -170,7 +189,7 @@
       @enderror
       <button type="submit" class="btn btn-outline-danger"
               {{ $verification->status === 'rejected' ? 'disabled' : '' }}
-              onclick="return confirm('Decline this verification?')">
+              onclick="return confirmAction(event, this, 'Decline this verification?')">
         <i data-lucide="x" class="icon-xs"></i>
         Decline
       </button>
@@ -182,6 +201,17 @@
 
 @push('custom-scripts')
 <script>
+  @if(session('success'))
+  Swal.fire({
+    icon: 'success',
+    title: 'Updated',
+    text: @json(session('success')),
+    confirmButtonText: 'OK',
+    confirmButtonColor: '#1f4e79',
+    customClass: { popup: 'rounded-4' }
+  });
+  @endif
+
   @if(session('error'))
   Swal.fire({
     icon: 'error',

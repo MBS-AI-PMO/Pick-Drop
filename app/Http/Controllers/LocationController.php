@@ -688,8 +688,6 @@ class LocationController extends Controller
             'type' => 'required|in:pickup,drop,both',
             'pickup_address' => 'required|string|max:500',
             'drop_address' => 'required|string|max:500',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
             'status' => 'nullable|string|max:20',
         ]);
 
@@ -708,8 +706,6 @@ class LocationController extends Controller
             'address' => mb_substr($data['pickup_address'], 0, 255),
             'pickup_address' => $data['pickup_address'],
             'drop_address' => $data['drop_address'],
-            'latitude' => $data['latitude'] ?? null,
-            'longitude' => $data['longitude'] ?? null,
             'status' => $data['status'] ?? 'Active',
         ]);
 
@@ -725,8 +721,6 @@ class LocationController extends Controller
             'type' => 'required|in:pickup,drop,both',
             'pickup_address' => 'required|string|max:500',
             'drop_address' => 'required|string|max:500',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
             'status' => 'nullable|string|max:20',
         ]);
 
@@ -745,8 +739,6 @@ class LocationController extends Controller
             'address' => mb_substr($data['pickup_address'], 0, 255),
             'pickup_address' => $data['pickup_address'],
             'drop_address' => $data['drop_address'],
-            'latitude' => $data['latitude'] ?? null,
-            'longitude' => $data['longitude'] ?? null,
             'status' => $data['status'] ?? 'Active',
         ]);
 

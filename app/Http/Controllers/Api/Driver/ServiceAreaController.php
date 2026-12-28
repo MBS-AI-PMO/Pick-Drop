@@ -24,14 +24,23 @@ class ServiceAreaController extends BaseApiController
                 'city_id' => ['nullable', 'integer', 'exists:cities,id'],
             ])->validate();
 
+            $assignedCityId = $user->driverCityId();
             $requestedCityId = isset($validated['city_id']) ? (int) $validated['city_id'] : null;
-            if ($requestedCityId) {
+            if ($assignedCityId && $requestedCityId && $requestedCityId !== $assignedCityId) {
+                throw ValidationException::withMessages([
+                    'city_id' => ['City cannot be changed. Service areas are limited to your assigned city.'],
+                ]);
+            }
+            if ($requestedCityId && ! $assignedCityId) {
                 $this->assertCityIsActive($requestedCityId);
             }
 
-            $cityId = $requestedCityId ?: $user->driverCityId();
+            $cityId = $assignedCityId ?: $requestedCityId;
 
             $cities = City::dropdownWithAreas();
+            if ($assignedCityId) {
+                $cities = $cities->where('id', $assignedCityId)->values();
+            }
 
             $city = $cityId
                 ? City::query()->active()->select('id', 'name', 'latitude', 'longitude', 'status')->find($cityId)
@@ -125,12 +134,22 @@ class ServiceAreaController extends BaseApiController
                 ]
             )->validate();
 
-            $cityId = (int) $validated['city_id'];
+            $assignedCityId = $user->driverCityId();
+            $requestedCityId = (int) $validated['city_id'];
+            if ($assignedCityId && $requestedCityId !== $assignedCityId) {
+                throw ValidationException::withMessages([
+                    'city_id' => ['City cannot be changed. You can update service areas within your assigned city.'],
+                ]);
+            }
+
+            $cityId = $assignedCityId ?: $requestedCityId;
             $ids = array_values(array_unique(array_map('intval', $validated['area_ids'])));
 
             $this->assertAreaIdsBelongToCity($cityId, $ids);
 
-            $user->city_id = $cityId;
+            if (! $user->city_id) {
+                $user->city_id = $cityId;
+            }
             $user->service_areas = $ids;
 
             if (array_key_exists('available_seats', $validated)) {
@@ -158,7 +177,7 @@ class ServiceAreaController extends BaseApiController
                 'service_areas_setup' => true,
                 'onboarding_complete' => $user->fresh()->isOnboardingComplete(),
                 'next_step' => $user->fresh()->driverNextStep(),
-            ], 'City, service areas, seats and availability updated successfully.');
+            ], 'Service areas updated successfully.');
         } catch (ValidationException $e) {
             return $this->errorResponse('Validation failed', 422, $e->errors());
         } catch (Throwable $e) {

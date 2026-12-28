@@ -22,20 +22,24 @@ class AccountVerifiedMail extends Mailable
     {
         return new Envelope(
             from: $this->pickDropFrom(),
-            subject: 'Your PickDrop account is verified'
+            subject: $this->templateSubject('account-verified', $this->vars())
         );
     }
 
     public function content(): Content
     {
+        return $this->templateContent('account-verified', $this->vars());
+    }
+
+    private function vars(): array
+    {
         $isSelf = strcasecmp((string) $this->user->role, 'self') === 0;
 
-        return new Content(
-            view: 'mail.account-verified',
-            with: [
-                'userName' => $this->user->name,
-                'isSelf' => $isSelf,
-            ],
-        );
+        return [
+            'name' => (string) $this->user->name,
+            'next_steps' => $isSelf
+                ? 'Next, add your pickup location, drop / office location, and office timing in the app.'
+                : 'Next, add your children details in the app so we can arrange their pick and drop.',
+        ];
     }
 }

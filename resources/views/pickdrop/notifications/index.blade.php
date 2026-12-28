@@ -6,15 +6,7 @@
     <div class="notification-list-card">
         <div class="notification-list-card__header">
             <h4 class="notification-page__title mb-0">Notification History</h4>
-            @if($notifications->total() > 0)
-                <form action="{{ route('notifications.clear') }}" method="POST" class="d-inline" onsubmit="confirmDelete(event, this)">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-danger notification-clear-btn">
-                        <i data-lucide="trash-2" class="icon-xs"></i>
-                        Clear all
-                    </button>
-                </form>
-            @endif
+            <x-clear-all :action="route('notifications.clear')" :small="true" button-class="notification-clear-btn" />
         </div>
 
         <div class="table-responsive">

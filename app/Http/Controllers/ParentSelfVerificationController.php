@@ -57,7 +57,7 @@ class ParentSelfVerificationController extends Controller
         }
     }
 
-    public function show(ParentSelfVerification $parentSelfVerification)
+    public function show(Request $request, ParentSelfVerification $parentSelfVerification)
     {
         $parentSelfVerification->load([
             'user.students.city',
@@ -71,10 +71,11 @@ class ParentSelfVerificationController extends Controller
 
         return view('pickdrop.parent-self-verifications.show', [
             'verification' => $parentSelfVerification,
+            'listUrl' => list_return_url('parent-self-verifications.index', ['search', 'status', 'type', 'page']),
         ]);
     }
 
-    public function edit(ParentSelfVerification $parentSelfVerification)
+    public function edit(Request $request, ParentSelfVerification $parentSelfVerification)
     {
         $parentSelfVerification->load(['user', 'city']);
         $cities = City::active()->orderBy('name')->get(['id', 'name']);
@@ -82,6 +83,7 @@ class ParentSelfVerificationController extends Controller
         return view('pickdrop.parent-self-verifications.edit', [
             'verification' => $parentSelfVerification,
             'cities' => $cities,
+            'listUrl' => list_return_url('parent-self-verifications.index', ['search', 'status', 'type', 'page']),
         ]);
     }
 
@@ -211,7 +213,10 @@ class ParentSelfVerificationController extends Controller
             $this->emailStatusChange($parentSelfVerification, $status, $previousStatus);
 
             return redirect()
-                ->route('parent-self-verifications.show', $parentSelfVerification)
+                ->route('parent-self-verifications.edit', array_filter([
+                    'parentSelfVerification' => $parentSelfVerification->getKey(),
+                    'return' => $request->input('return'),
+                ], fn ($value) => $value !== null && $value !== ''))
                 ->with('success', 'Verification status updated successfully.');
         } catch (\Throwable $e) {
             Log::error('Failed to update parent/self verification status', [

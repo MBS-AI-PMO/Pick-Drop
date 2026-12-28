@@ -11,7 +11,7 @@ Author: PickDrop Team
   <meta name="description" content="PickDrop Admin Dashboard Template">
 	<meta name="author" content="PickDrop">
 
-  <title>PickDrop Admin Panel</title>
+  <title>{{ $portal->portalName() }} Admin Panel</title>
 
   <!-- color-modes:js -->
   @vite(['resources/js/pages/color-modes.js'])
@@ -39,7 +39,7 @@ Author: PickDrop Team
   <!-- CSRF Token -->
   <meta name="_token" content="{{ csrf_token() }}">
   
-  <link rel="shortcut icon" href="{{ asset('/favicon.ico') }}">
+  <link rel="shortcut icon" href="{{ $portal->faviconUrl() }}">
 
   <!-- Splash Screen -->
   <link href="{{ asset('splash-screen.css') }}" rel="stylesheet" />
@@ -373,6 +373,40 @@ Author: PickDrop Team
         border-top-left-radius: 0 !important;
         border-bottom-left-radius: 0 !important;
     }
+    /* Search/icon fields (icon box + input): render as ONE seamless field with a single border and
+       one focus ring, instead of two boxes with mismatched borders. */
+    :not(.search-form) > .input-group:has(> .input-group-text.border-end-0 + .form-control.border-start-0) {
+        flex-wrap: nowrap;
+        align-items: stretch;
+        height: 38px;
+        background: #fff;
+        border: 1px solid #dfe3ea;
+        border-radius: 8px;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    :not(.search-form) > .input-group:has(> .input-group-text.border-end-0 + .form-control.border-start-0):focus-within {
+        border-color: #1f4e79;
+        box-shadow: 0 0 0 3px rgba(31, 78, 121, .12);
+    }
+    :not(.search-form) > .input-group > .input-group-text.border-end-0 + .form-control.border-start-0,
+    :not(.search-form) > .input-group > .input-group-text.border-end-0:has(+ .form-control.border-start-0) {
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        height: 100%;
+    }
+    :not(.search-form) > .input-group > .input-group-text.border-end-0:has(+ .form-control.border-start-0) {
+        padding: 0 4px 0 12px;
+        color: #8b94a3;
+    }
+    :not(.search-form) > .input-group > .input-group-text.border-end-0 + .form-control.border-start-0 {
+        padding-left: 8px !important;
+    }
+    html[data-bs-theme="dark"] :not(.search-form) > .input-group:has(> .input-group-text.border-end-0 + .form-control.border-start-0) {
+        background: #171a21;
+        border-color: rgba(255, 255, 255, .14);
+    }
     /* Header "Search menu..." pill: it is hard-coded white; give it a dark-theme look. */
     html[data-bs-theme="dark"] .navbar .search-form .input-group {
         background: #171a21 !important;
@@ -411,7 +445,7 @@ Author: PickDrop Team
     body {
         font-family: 'Inter', sans-serif;
         color: var(--pd-text);
-        background: #f3f4f6 !important;
+        background: #ffffff !important;
     }
     h1, h2, h3, h4, h5, h6, .navbar-brand, .sidebar-brand, .card-title, .fw-bold {
         font-family: 'Outfit', sans-serif;
@@ -426,7 +460,7 @@ Author: PickDrop Team
         box-shadow: none !important;
     }
     nav.sidebar.pd-sidebar {
-        --pd-sb-bg: #f6f5f3;
+        --pd-sb-bg: #ffffff;
         --pd-sb-ink: #171717;
         --pd-sb-muted: #6b7280;
         --pd-sb-line: #e6e4df;
@@ -440,8 +474,8 @@ Author: PickDrop Team
         border-right: 0 !important;
     }
     nav.sidebar.pd-sidebar .sidebar-header {
-        flex: 0 0 64px;
-        height: 64px;
+        flex: 0 0 56px;
+        height: 56px;
         padding: 0 14px 0 16px;
         border-bottom: 1px solid var(--pd-sb-line) !important;
         background: transparent !important;
@@ -795,6 +829,19 @@ Author: PickDrop Team
     nav.sidebar.pd-sidebar .sidebar-footer .nav-item-logout .nav-link:hover .link-icon {
         color: var(--pd-sb-accent) !important;
     }
+    nav.sidebar.pd-sidebar .sidebar-footer form,
+    .navbar .dropdown-menu form {
+        margin: 0;
+    }
+    nav.sidebar.pd-sidebar .sidebar-footer button.nav-link,
+    .navbar .dropdown-menu button.dropdown-item {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
     @media (min-width: 992px) {
         body.sidebar-folded nav.sidebar .pd-nav-eyebrow,
         body.sidebar-folded nav.sidebar .link-title,
@@ -870,6 +917,109 @@ Author: PickDrop Team
         }
     }
 
+
+    /* ---- Unified white background, aligned header line, clear active tab, folded tooltips ---- */
+    html body, .page-wrapper, .page-content { background: #ffffff !important; }
+    nav.sidebar.pd-sidebar { border-right: 1px solid #e5e7eb !important; }
+    nav.sidebar.pd-sidebar .sidebar-header { border-bottom-color: #e5e7eb !important; box-sizing: border-box; }
+    nav.sidebar.pd-sidebar .sidebar-footer { border-top-color: #e5e7eb !important; }
+
+    /* Current page: soft accent pill + accent bar on the left */
+    nav.sidebar.pd-sidebar .pd-nav-section--link .pd-nav-section-toggle.active,
+    nav.sidebar.pd-sidebar .pd-nav-section-list > .nav-item.active > .nav-link,
+    nav.sidebar.pd-sidebar .pd-nav-section-list > .nav-item > .nav-link.active,
+    nav.sidebar.pd-sidebar .sidebar-footer .nav-item.active > .nav-link,
+    nav.sidebar.pd-sidebar .sidebar-footer .nav-item > .nav-link.active {
+        background: rgba(230, 57, 70, 0.09) !important;
+        color: var(--pd-sb-accent) !important;
+        font-weight: 600 !important;
+        box-shadow: inset 3px 0 0 var(--pd-sb-accent) !important;
+    }
+    nav.sidebar.pd-sidebar .pd-nav-section-list > .nav-item.active > .nav-link::before,
+    nav.sidebar.pd-sidebar .pd-nav-section-list > .nav-item > .nav-link.active::before { display: none !important; }
+    /* The group that contains the current page */
+    nav.sidebar.pd-sidebar .pd-nav-section:not(.pd-nav-section--link) > .pd-nav-section-toggle.active {
+        background: rgba(230, 57, 70, 0.05) !important;
+        color: var(--pd-sb-accent) !important;
+    }
+    nav.sidebar.pd-sidebar .pd-nav-section-toggle.active .link-title { color: var(--pd-sb-accent) !important; }
+
+    @media (min-width: 992px) {
+        body.sidebar-folded nav.sidebar .pd-nav-section-toggle.active,
+        body.sidebar-folded nav.sidebar .pd-nav-section--link .pd-nav-section-toggle.active {
+            background: rgba(230, 57, 70, 0.10) !important;
+            box-shadow: inset 3px 0 0 var(--pd-sb-accent) !important;
+        }
+    }
+    .pd-nav-tip {
+        position: fixed;
+        z-index: 2100;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #111827;
+        color: #f9fafb;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.3;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateX(-4px);
+        transition: opacity .12s ease, transform .12s ease;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, .2);
+    }
+    .pd-nav-tip.is-visible { opacity: 1; transform: translateX(0); }
+
+    /* Side drawer: a modal that slides in from the right edge. */
+    .modal.fade.pd-drawer .modal-dialog {
+        position: fixed;
+        top: 0; right: 0; bottom: 0;
+        margin: 0 !important;
+        width: 520px !important;
+        max-width: 100vw !important;
+        height: 100%;
+        transform: translateX(100%);
+        transition: transform .3s cubic-bezier(.22, .8, .3, 1);
+    }
+    .modal.fade.pd-drawer.show .modal-dialog { transform: none; }
+    .modal.fade.pd-drawer .modal-dialog .modal-content {
+        height: 100%;
+        border: 0;
+        border-radius: 0 !important;
+        overflow-y: auto;
+        box-shadow: -12px 0 40px rgba(15, 23, 42, .18) !important;
+    }
+
+    /* Badges: solid colour with white text everywhere. */
+    .badge.bg-warning { background-color: #d97706 !important; }
+    .badge.bg-info { background-color: #0891b2 !important; }
+    .badge.bg-light, .badge.text-bg-light { background-color: #64748b !important; }
+    .badge.bg-secondary { background-color: #64748b !important; }
+    .badge.text-bg-dark, .badge.bg-dark { background-color: #1f2937 !important; }
+    .badge.bg-primary, .badge.bg-danger, .badge.bg-success, .badge.bg-warning, .badge.bg-info,
+    .badge.bg-light, .badge.bg-secondary, .badge.bg-dark, .badge.text-bg-light, .badge.text-bg-dark,
+    .badge.text-dark, .badge.text-muted, .badge.text-secondary {
+        color: #ffffff !important;
+        border-color: transparent !important;
+    }
+
+    /* Shared table cell styles (cities, areas, ...) */
+    .pd-ico-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .pd-ico-box { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 8px; background: #eef2f7; color: #1f4e79; display: inline-flex; align-items: center; justify-content: center; }
+    .pd-coord { font-size: 12.5px; color: #6b7280; font-variant-numeric: tabular-nums; }
+    .pd-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: #6b7280; }
+    .pd-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #c4c9d2; }
+    .pd-status.is-active { color: #15803d; }
+    .pd-status.is-active::before { background: #22c55e; }
+    .pd-chip { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; color: #4b5563; font-size: 12px; font-weight: 500; line-height: 1.6; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+    .pd-chip:hover { background: #e9edf3; border-color: #d3dae4; color: #1f2937; }
+    .pd-chip-static { cursor: default; }
+    .pd-chip-static:hover { background: #f3f4f6; border-color: #e5e7eb; color: #4b5563; }
+    .pd-chip-more { background: transparent; border-style: dashed; color: #1f4e79; }
+    html[data-bs-theme="dark"] .pd-ico-box { background: rgba(255,255,255,.07); color: #9db8d6; }
+    html[data-bs-theme="dark"] .pd-chip { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); color: #cbd5e1; }
+    html[data-bs-theme="dark"] .pd-chip-more { background: transparent; color: #9db8d6; }
+    html[data-bs-theme="dark"] .pd-status.is-active { color: #4ade80; }
     [data-bs-theme="dark"] nav.sidebar.pd-sidebar {
         --pd-sb-bg: #141414;
         --pd-sb-ink: #f3f4f6;
@@ -1222,6 +1372,78 @@ Author: PickDrop Team
         animation: none;
     }
 
+    /* Accessibility: visible keyboard focus and a skip link */
+    .pd-skip-link {
+        position: absolute; left: 8px; top: -64px; z-index: 5000; padding: 10px 16px;
+        background: #1d4ed8; color: #ffffff; border-radius: 6px; text-decoration: none; font-weight: 600;
+    }
+    .pd-skip-link:focus { top: 8px; color: #ffffff; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+    textarea:focus-visible, [tabindex]:focus-visible, .form-check-input:focus-visible {
+        outline: none !important;
+    }
+    #main-content:focus { outline: none; }
+    /* File inputs: the native "Choose File" button inherits the theme's heavy block style; make it a slim, consistent button. */
+    input[type="file"].form-control { padding: 0 .75rem 0 0; line-height: 2.4; overflow: hidden; }
+    input[type="file"].form-control::file-selector-button,
+    input[type="file"].form-control:hover:not(:disabled):not([readonly])::file-selector-button {
+        height: 100%; margin: 0 .75rem 0 0; padding: 0 1rem; border: 0; border-right: 1px solid #d5dae3; border-radius: 0;
+        background: #f1f3f6; color: #374151; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color .15s ease;
+    }
+    input[type="file"].form-control:hover:not(:disabled):not([readonly])::file-selector-button { background: #e6e9ee; }
+    html[data-bs-theme="dark"] input[type="file"].form-control::file-selector-button,
+    html[data-bs-theme="dark"] input[type="file"].form-control:hover:not(:disabled):not([readonly])::file-selector-button {
+        border-right-color: rgba(255,255,255,.12); background: rgba(255,255,255,.08); color: #d5dae3;
+    }
+    html[data-bs-theme="dark"] input[type="file"].form-control:hover:not(:disabled):not([readonly])::file-selector-button { background: rgba(255,255,255,.14); }
+    /* Bootstrap's muted greys are borderline on white; darken them to pass WCAG AA (4.5:1). */
+    .page-content .text-muted, .page-content .text-secondary, .page-content .form-text { color: #596070 !important; }
+    [data-bs-theme="dark"] .page-content .text-muted, [data-bs-theme="dark"] .page-content .text-secondary,
+    [data-bs-theme="dark"] .page-content .form-text { color: #aab0bd !important; }
+
+    /* Stat cards: icon chip + number + label (replaces the old percentage rings) */
+    .pd-stat-chip {
+        flex: none; width: 46px; height: 46px; display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 12px; color: var(--chip); background: color-mix(in srgb, var(--chip) 16%, transparent);
+    }
+    .pd-stat-chip [data-lucide], .pd-stat-chip svg { width: 22px; height: 22px; stroke-width: 1.9; }
+    .pd-stat-chip.is-blue { --chip: #3b82f6; }
+    .pd-stat-chip.is-green { --chip: #10b981; }
+    .pd-stat-chip.is-teal { --chip: #06b6d4; }
+    .pd-stat-chip.is-orange { --chip: #f97316; }
+    .pd-stat-chip.is-red { --chip: #ef4444; }
+    .pd-stat-chip.is-purple { --chip: #a855f7; }
+    .dashboard-stat-card { border-radius: 12px; }
+    .dashboard-stat-card .card-body { min-height: 0 !important; padding: 18px !important; gap: 14px; }
+    .dashboard-stat-card h3 { font-size: 26px !important; }
+    .dashboard-stat-label { color: #596070 !important; font-weight: 600 !important; }
+    [data-bs-theme="dark"] .dashboard-stat-label { color: #aab0bd !important; }
+    a.dashboard-stat-link { display: block; text-decoration: none; color: inherit; }
+
+    /* A row of clickable stat cards becomes one tidy summary bar with dividers,
+       so two or four numbers never leave odd empty space beside them. */
+    .row:has(> [class*="col"] > a.dashboard-stat-link) {
+        display: flex; flex-wrap: wrap; gap: 0; --bs-gutter-x: 0; --bs-gutter-y: 0;
+        margin: 0 0 16px !important; overflow: hidden;
+        border: 1px solid var(--bs-border-color); border-radius: 12px; background: var(--bs-body-bg);
+    }
+    .row:has(> [class*="col"] > a.dashboard-stat-link) > [class*="col"] {
+        flex: 1 1 200px; width: auto; max-width: none; margin: 0; padding: 0;
+        border-top: 1px solid var(--bs-border-color); margin-top: -1px; margin-left: -1px; border-left: 1px solid var(--bs-border-color);
+    }
+    .row:has(> [class*="col"] > a.dashboard-stat-link) .dashboard-stat-card {
+        border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none !important;
+    }
+    .row:has(> [class*="col"] > a.dashboard-stat-link) .dashboard-stat-card .card-body { padding: 16px 20px !important; }
+    .row:has(> [class*="col"] > a.dashboard-stat-link) .pd-stat-chip { width: 42px; height: 42px; border-radius: 50%; }
+    .row:has(> [class*="col"] > a.dashboard-stat-link) .pd-stat-chip svg { width: 19px; height: 19px; }
+    .row:has(> [class*="col"] > a.dashboard-stat-link) .dashboard-stat-card h3 { font-size: 24px !important; }
+    a.dashboard-stat-link:hover .dashboard-stat-card { background: rgba(120, 130, 150, .08) !important; }
+
+    /* Cards that sit side by side in a row always share the same top and bottom edge. */
+    .page-content .row:not(.align-items-start):not(.align-items-center):not(.align-items-end) > [class*="col"] > .card:only-child {
+        height: 100%;
+    }
     .grid-margin {
         margin-bottom: 16px !important;
     }
@@ -1844,6 +2066,140 @@ Author: PickDrop Team
             transform: none !important;
         }
     }
+
+    /* Phones and small tablets. Desktop layout is unchanged. */
+    @media (max-width: 991.98px) {
+        .navbar {
+            width: 100% !important;
+            left: 0 !important;
+        }
+        .navbar .navbar-content {
+            width: 100% !important;
+            max-width: 100%;
+            min-width: 0;
+            padding-left: 12px;
+            padding-right: 12px;
+            gap: 8px;
+        }
+        .navbar .sidebar-toggler {
+            flex: 0 0 auto;
+            min-width: 40px;
+            min-height: 40px;
+            justify-content: center;
+        }
+        .main-wrapper,
+        .page-wrapper,
+        .page-wrapper .page-content {
+            width: 100% !important;
+            max-width: 100%;
+            margin-left: 0 !important;
+            min-width: 0;
+        }
+        .page-content img,
+        .page-content video,
+        .page-content canvas,
+        .page-content iframe {
+            max-width: 100%;
+        }
+        .page-content .row > [class*="col-"] {
+            min-width: 0;
+        }
+        .kyc-doc-grid,
+        .kyc-doc-grid--pair,
+        .charge-preview-grid,
+        .charge-chart-insight,
+        .charge-estimate-row {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    @media (max-width: 767.98px) {
+        .page-wrapper .page-content {
+            padding: 14px 12px 20px !important;
+        }
+        .page-content .grid-margin {
+            gap: 10px;
+        }
+        .page-content .grid-margin > .d-flex,
+        .page-content .card-header.d-flex,
+        .page-content .card-header > .d-flex {
+            width: 100%;
+            flex-wrap: wrap !important;
+            gap: 8px;
+        }
+        .page-content .grid-margin > .d-flex > .btn,
+        .page-content .grid-margin > .d-flex > a.btn,
+        .page-content .grid-margin > .d-flex > button,
+        .page-content .grid-margin > .d-flex > form {
+            flex: 1 1 calc(50% - 8px);
+            min-width: min(100%, 9.5rem);
+        }
+        .page-content .grid-margin > .d-flex > form {
+            display: flex;
+        }
+        .page-content .grid-margin > .d-flex > form > .btn,
+        .page-content .grid-margin > .d-flex > .btn,
+        .page-content .grid-margin > .d-flex > a.btn {
+            width: 100%;
+            justify-content: center;
+        }
+        .page-content form .row > .col:not(:has(*)) {
+            display: none;
+        }
+        .page-content .card-header .btn,
+        .modal-footer {
+            flex-wrap: wrap;
+        }
+        .modal-footer .btn {
+            flex: 1 1 auto;
+        }
+        #fleetMap {
+            height: min(320px, 55vh) !important;
+        }
+        .pd-report-dates {
+            width: 100%;
+            margin-left: 0 !important;
+            flex-wrap: wrap !important;
+        }
+        .pd-date-input {
+            width: 100% !important;
+            flex: 1 1 100%;
+            min-width: 0;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .navbar .navbar-nav.pd-toolbar {
+            gap: 6px !important;
+            padding-left: 0;
+        }
+        .navbar .pd-profile {
+            padding-left: 0;
+            border-left: 0;
+        }
+        .modal-dialog {
+            width: calc(100vw - 1rem);
+            max-width: calc(100vw - 1rem);
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .kyc-doc-grid,
+        .kyc-doc-grid--pair,
+        .charge-preview-grid,
+        .charge-chart-insight,
+        .charge-estimate-row {
+            grid-template-columns: 1fr;
+        }
+        .page-content h4,
+        .grid-margin h4 {
+            font-size: 18px !important;
+            overflow-wrap: anywhere;
+        }
+        .page-content .grid-margin > .d-flex > .btn,
+        .page-content .grid-margin > .d-flex > a.btn,
+        .page-content .grid-margin > .d-flex > button,
+        .page-content .grid-margin > .d-flex > form {
+            flex-basis: 100%;
+        }
+    }
   </style>
 
   @stack('style')
@@ -1884,9 +2240,6 @@ document.addEventListener('DOMContentLoaded', function () {
             'area': "{{ route('locations.areas.index') }}",
             'areas': "{{ route('locations.areas.index') }}",
 
-            'route': "{{ route('routes.index') }}",
-            'routes': "{{ route('routes.index') }}",
-
             'charges': "{{ route('charges.index') }}",
 
             'payments': "{{ route('payments.index') }}",
@@ -1926,6 +2279,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <body data-base-url="{{route('dashboard')}}">
+<a href="#main-content" class="pd-skip-link">Skip to main content</a>
 
   <script>
     // Create splash screen container
@@ -1949,7 +2303,7 @@ document.addEventListener('DOMContentLoaded', function () {
     @include('layout.partials.sidebar')
     <div class="page-wrapper">
       @include('layout.partials.header')
-      <div class="page-content pd-page @yield('page-content-class', 'container-fluid')">
+      <div id="main-content" tabindex="-1" class="page-content pd-page @yield('page-content-class', 'container-fluid')">
         @yield('content')
       </div>
       @include('layout.partials.footer')
@@ -1990,6 +2344,96 @@ document.addEventListener('DOMContentLoaded', function () {
             if (result.isConfirmed) form.submit();
         });
     }
+
+    function confirmAction(event, source, message) {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        var form = null;
+        if (source) {
+            form = source.tagName === 'FORM' ? source : (source.form || (source.closest ? source.closest('form') : null));
+        }
+        if (form && typeof form.checkValidity === 'function' && !form.checkValidity()) {
+            form.reportValidity();
+            return false;
+        }
+        Swal.fire({
+            title: message || 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#1f4e79',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'OK',
+            cancelButtonText: 'Cancel',
+            scrollbarPadding: false,
+            customClass: { popup: 'rounded-4' }
+        }).then(function (result) {
+            if (result.isConfirmed && form) form.submit();
+        });
+        return false;
+    }
+
+    function confirmClearAll(event, form) {
+        event.preventDefault();
+        event.stopPropagation();
+        Swal.fire({
+            title: 'Are you sure you want to delete all records from this section?',
+            text: 'This action cannot be undone.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Confirm Delete',
+            cancelButtonText: 'Cancel',
+            focusCancel: true,
+            scrollbarPadding: false,
+            customClass: { popup: 'rounded-4' }
+        }).then(function (result) {
+            if (result && result.isConfirmed) {
+                form.dataset.deleteConfirmed = '1';
+                form.submit();
+            }
+        });
+    }
+
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!form || form.nodeName !== 'FORM') return;
+        if (form.dataset.deleteConfirmed === '1') return;
+        if (form.getAttribute('onsubmit')) return;
+
+        var spoof = form.querySelector('input[name="_method"]');
+        var method = spoof ? spoof.value : (form.getAttribute('method') || '');
+        var action = form.getAttribute('action') || '';
+        var isDelete = String(method).toUpperCase() === 'DELETE';
+        var isClear = /\/clear\/?$/.test(action);
+        if (!isDelete && !isClear) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+            scrollbarPadding: false,
+            customClass: { popup: 'rounded-4' }
+        }).then(function (result) {
+            if (!result || !result.isConfirmed) return;
+            form.dataset.deleteConfirmed = '1';
+            if (form.classList.contains('js-notification-dismiss') && window.pdNotificationDismiss) {
+                form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                return;
+            }
+            form.submit();
+        });
+    }, true);
     </script>
     <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -2051,8 +2495,82 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     </script>
 
+
+    <script>
+    // Name badge when hovering the icons of the collapsed sidebar.
+    (function () {
+        var tip = document.createElement('div');
+        tip.className = 'pd-nav-tip';
+        document.body.appendChild(tip);
+        function label(el) {
+            var t = el.querySelector('.link-title');
+            return t ? t.textContent.trim() : '';
+        }
+        document.addEventListener('mouseover', function (e) {
+            var el = e.target.closest ? e.target.closest('nav.sidebar .pd-nav-section-toggle, nav.sidebar .sidebar-footer .nav-link') : null;
+            if (!el || !document.body.classList.contains('sidebar-folded') || window.innerWidth < 992) return;
+            var text = label(el);
+            if (!text) return;
+            var r = el.getBoundingClientRect();
+            tip.textContent = text;
+            tip.style.left = (r.right + 10) + 'px';
+            tip.style.top = (r.top + r.height / 2 - 13) + 'px';
+            tip.classList.add('is-visible');
+        });
+        document.addEventListener('mouseout', function (e) {
+            if (e.target.closest && e.target.closest('nav.sidebar')) tip.classList.remove('is-visible');
+        });
+    })();
+    </script>
+
+    <script>
+    // Badges that carry an inline light tint + coloured text (background:#e8eef4;color:#1f4e79):
+    // flip them to a solid badge in the text colour with white text.
+    (function () {
+        function parse(c) {
+            var m = (c || '').match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/);
+            return m ? [+m[1], +m[2], +m[3]] : null;
+        }
+        function lum(rgb) { return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255; }
+        function solidify(el) {
+            if (el.dataset.pdSolid) return;
+            var bg = parse(el.style.backgroundColor), fg = parse(el.style.color);
+            if (!bg || !fg) return;
+            el.dataset.pdSolid = '1';
+            if (lum(bg) > 0.7 && lum(fg) < 0.6) {
+                el.style.setProperty('background-color', el.style.color, 'important');
+            }
+            el.style.setProperty('color', '#fff', 'important');
+        }
+        function run(root) {
+            (root || document).querySelectorAll('.badge[style]').forEach(solidify);
+        }
+        run();
+        new MutationObserver(function (list) {
+            list.forEach(function (m) {
+                m.addedNodes.forEach(function (n) {
+                    if (n.nodeType !== 1) return;
+                    if (n.matches && n.matches('.badge[style]')) solidify(n);
+                    if (n.querySelectorAll) run(n);
+                });
+            });
+        }).observe(document.body, { childList: true, subtree: true });
+    })();
+    </script>
     @stack('custom-scripts')
     @include('layout.partials.password-toggle')
     @include('layout.partials.form-errors')
+@include('layout.partials.cookie-consent')
+<script>
+  // Let keyboard users open and close the sidebar like a button.
+  document.addEventListener('keydown', function (event) {
+    var toggler = event.target.closest && event.target.closest('.sidebar-toggler');
+    if (toggler && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); toggler.click(); }
+  });
+  document.querySelectorAll('.sidebar-toggler').forEach(function (el) {
+    el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
+    if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', 'Toggle sidebar');
+  });
+</script>
 </body>
 </html>

@@ -23,11 +23,11 @@
     </div>
   </div>
   <div class="d-flex gap-2">
-    <a href="{{ route('parent-self-verifications.edit', $verification) }}" class="btn btn-primary">
+    <a href="{{ route('parent-self-verifications.edit', ['parentSelfVerification' => $verification, 'return' => request('return')]) }}" class="btn btn-primary">
       <i data-lucide="edit-2" class="icon-xs"></i>
       Edit / Update
     </a>
-    <a href="{{ route('parent-self-verifications.index') }}" class="btn btn-outline-secondary">Back to list</a>
+    <a href="{{ $listUrl }}" class="btn btn-outline-secondary">Back to list</a>
   </div>
 </div>
 
@@ -271,53 +271,12 @@
         <h6 class="mb-0">Admin Actions</h6>
       </div>
       <div class="card-body">
-        <a href="{{ route('parent-self-verifications.edit', $verification) }}" class="btn btn-outline-primary w-100 mb-3">
+        <a href="{{ route('parent-self-verifications.edit', ['parentSelfVerification' => $verification, 'return' => request('return')]) }}" class="btn btn-outline-primary w-100 mb-3">
           <i data-lucide="edit-2" class="icon-xs"></i>
           Edit details / documents
         </a>
-        <div class="verification-action-grid mb-3">
-          <form method="POST" action="{{ route('parent-self-verifications.status', $verification) }}">
-            @csrf
-            <input type="hidden" name="status" value="approved">
-            <button type="submit" class="btn btn-primary w-100"
-                    {{ $verification->status === 'approved' ? 'disabled' : '' }}
-                    onclick="return confirm('Accept this verification? A verified email will be sent.')">
-              <i data-lucide="check" class="icon-xs"></i>
-              Accept
-            </button>
-          </form>
 
-          <form method="POST" action="{{ route('parent-self-verifications.status', $verification) }}">
-            @csrf
-            <input type="hidden" name="status" value="pending">
-            <button type="submit" class="btn btn-outline-secondary w-100"
-                    {{ $verification->status === 'pending' ? 'disabled' : '' }}
-                    onclick="return confirm('Move this verification back to pending?')">
-              <i data-lucide="clock" class="icon-xs"></i>
-              Pending
-            </button>
-          </form>
-        </div>
-
-        <form method="POST" action="{{ route('parent-self-verifications.status', $verification) }}">
-          @csrf
-          <input type="hidden" name="status" value="rejected">
-          <label class="form-label">Decline Reason</label>
-          <textarea name="rejection_reason" class="form-control mb-2" rows="3"
-                    {{ $verification->status === 'rejected' ? 'disabled' : 'required' }}
-                    placeholder="Explain why documents were declined...">{{ old('rejection_reason') }}</textarea>
-          @error('rejection_reason')
-            <div class="text-danger small mb-2">{{ $message }}</div>
-          @enderror
-          <button type="submit" class="btn btn-outline-danger w-100"
-                  {{ $verification->status === 'rejected' ? 'disabled' : '' }}
-                  onclick="return confirm('Decline this verification?')">
-            <i data-lucide="x" class="icon-xs"></i>
-            Decline
-          </button>
-        </form>
-
-        <form method="POST" action="{{ route('parent-self-verifications.destroy', $verification) }}" class="mt-3"
+        <form method="POST" action="{{ route('parent-self-verifications.destroy', $verification) }}"
               onsubmit="confirmDelete(event, this)">
           @csrf
           @method('DELETE')

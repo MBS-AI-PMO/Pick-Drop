@@ -429,7 +429,7 @@ class InvoiceService
 
         $path = null;
         if ($proof) {
-            $path = $proof->store('payment-proofs/' . $invoice->id, 'public');
+            $path = \App\Services\ImageShrinker::store($proof, 'payment-proofs/' . $invoice->id);
         }
 
         return $this->recordPayment(
@@ -477,7 +477,7 @@ class InvoiceService
             ->latest('id')
             ->first();
 
-        $path = $proof->store('payment-proofs/'.$invoice->id, 'public');
+        $path = \App\Services\ImageShrinker::store($proof, 'payment-proofs/'.$invoice->id);
 
         if ($existing) {
             if ($existing->proof_path) {

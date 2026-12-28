@@ -7,15 +7,68 @@
     <h4 class="mb-1">Complaints</h4>
     <p class="text-secondary mb-0">Parent, self, and driver reports including delays</p>
   </div>
-  @if(($counts['all'] ?? 0) > 0)
-    <form action="{{ route('issues.clear') }}" method="POST" onsubmit="confirmDelete(event, this)">
-      @csrf
-      <button type="submit" class="btn btn-outline-danger">
-        <i data-lucide="trash-2" class="icon-xs"></i>
-        Clear all
-      </button>
-    </form>
-  @endif
+  <div class="d-flex gap-2">
+    <x-clear-all :action="route('issues.clear')" />
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addIssueTitleModal">
+      <i data-lucide="plus" class="icon-sm me-1"></i> Add issue title
+    </button>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="fw-semibold me-1">Issue titles <span class="pd-title-count">{{ $titles->count() }}</span></span>
+      @forelse($titles as $title)
+        <form method="POST" action="{{ route('issues.titles.destroy', $title) }}" class="d-inline-flex m-0" onsubmit="return confirmAction(event, this, 'Remove this title from the app dropdown?')">
+          @csrf
+          @method('DELETE')
+          <span class="pd-title-chip">
+            <span class="pd-title-text" title="{{ $title->title }}">{{ $title->title }}</span>
+            <button type="submit" class="pd-title-del" title="Remove" aria-label="Remove {{ $title->title }}">&times;</button>
+          </span>
+        </form>
+      @empty
+        <span class="text-muted small">No titles yet. Add one so the app dropdown is not empty.</span>
+      @endforelse
+    </div>
+    <p class="text-secondary small mb-0 mt-2">Choices shown in the parent and self app issue dropdown.</p>
+  </div>
+</div>
+
+<style>
+  .pd-title-count { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; background: #eef1f5; color: #5b6575; font-size: 11px; font-weight: 600; vertical-align: middle; }
+  .pd-title-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 260px; padding: 3px 4px 3px 11px; border: 1px solid #e5e7eb; border-radius: 999px; background: #f6f7f9; color: #374151; font-size: 12.5px; }
+  .pd-title-chip:hover { border-color: #cfd6e0; background: #eef1f5; }
+  .pd-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pd-title-del { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #9aa3b2; font-size: 15px; line-height: 1; }
+  .pd-title-del:hover { background: rgba(229, 72, 77, .12); color: #e5484d; }
+  html[data-bs-theme="dark"] .pd-title-chip { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); color: #d5dae3; }
+  html[data-bs-theme="dark"] .pd-title-chip:hover { background: rgba(255,255,255,.1); }
+  html[data-bs-theme="dark"] .pd-title-count { background: rgba(255,255,255,.08); color: #aab3c2; }
+</style>
+
+<div class="modal fade" id="addIssueTitleModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST" action="{{ route('issues.titles.store') }}">
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title">Add issue title</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Title</label>
+          <input type="text" name="title" class="form-control" value="{{ old('title') }}" required maxlength="120" placeholder="e.g. Driver is late">
+          <div class="form-text">This is the option parents see when they report an issue.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add title</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 
 <div class="row g-3 mb-3">
@@ -163,3 +216,18 @@
 </div>
 
 @endsection
+
+@push('custom-scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var btn = document.getElementById('pdTitleMore');
+  var list = document.getElementById('pdTitleList');
+  if (!btn || !list) return;
+  btn.addEventListener('click', function () {
+    var open = list.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? 'Show less' : '+' + btn.dataset.more + ' more';
+  });
+});
+</script>
+@endpush

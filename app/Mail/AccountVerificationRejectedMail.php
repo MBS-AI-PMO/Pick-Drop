@@ -22,18 +22,17 @@ class AccountVerificationRejectedMail extends Mailable
     {
         return new Envelope(
             from: $this->pickDropFrom(),
-            subject: 'PickDrop identity verification update'
+            subject: $this->templateSubject('account-verification-rejected', $this->vars())
         );
     }
 
     public function content(): Content
     {
-        return new Content(
-            view: 'mail.account-verification-rejected',
-            with: [
-                'userName' => $this->user->name,
-                'reason' => $this->reason,
-            ],
-        );
+        return $this->templateContent('account-verification-rejected', $this->vars());
+    }
+
+    private function vars(): array
+    {
+        return ['name' => (string) $this->user->name, 'reason' => $this->reason];
     }
 }
