@@ -1,0 +1,127 @@
+# Pick-Drop on Coolify.
+#
+# The database is a separate Coolify resource (MySQL 8), so there is no mysql
+# service here. app, scheduler and queue join Coolify's shared "coolify" network
+# to reach it; leave "Connect to Predefined Network" OFF in Coolify (it renames
+# services, which would break nginx -> app:9000).
+#
+# Set the domain on the nginx service only. Every ${VAR} below shows up in the
+# Coolify "Environment Variables" tab; ${VAR:?} ones must be filled in.
+
+x-env: &env
+  APP_NAME: ${APP_NAME:-PickDrop}
+  APP_ENV: ${APP_ENV:-production}
+  APP_KEY: ${APP_KEY:?}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  APP_URL: ${APP_URL:?}
+  APP_LOCALE: ${APP_LOCALE:-en}
+  APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE:-en}
+
+  LOG_CHANNEL: ${LOG_CHANNEL:-stack}
+  LOG_STACK: ${LOG_STACK:-daily}
+  LOG_DAILY_DAYS: ${LOG_DAILY_DAYS:-14}
+  LOG_LEVEL: ${LOG_LEVEL:-warning}
+
+  DB_CONNECTION: mysql
+  DB_HOST: ${DB_HOST:?}
+  DB_PORT: ${DB_PORT:-3306}
+  DB_DATABASE: ${DB_DATABASE:?}
+  DB_USERNAME: ${DB_USERNAME:?}
+  DB_PASSWORD: ${DB_PASSWORD:?}
+
+  SESSION_DRIVER: ${SESSION_DRIVER:-file}
+  SESSION_LIFETIME: ${SESSION_LIFETIME:-120}
+  CACHE_STORE: ${CACHE_STORE:-file}
+  QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
+  FILESYSTEM_DISK: ${FILESYSTEM_DISK:-local}
+  BROADCAST_CONNECTION: ${BROADCAST_CONNECTION:-log}
+
+  MAIL_MAILER: ${MAIL_MAILER:-smtp}
+  MAIL_SCHEME: ${MAIL_SCHEME:-smtp}
+  MAIL_HOST: ${MAIL_HOST}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME}
+  MAIL_PASSWORD: ${MAIL_PASSWORD}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-PickDrop}
+
+  GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY}
+  STRIPE_KEY: ${STRIPE_KEY}
+  STRIPE_SECRET: ${STRIPE_SECRET}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+
+services:
+  # php-fpm: runs the Laravel app and the database migrations on start
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    restart: unless-stopped
+    environment:
+      <<: *env
+      RUN_MIGRATIONS: "true"
+    volumes:
+      - storage:/var/www/html/storage
+    networks:
+      - default
+      - coolify
+
+  # web server in front of php-fpm; put the domain on this service
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - storage:/var/www/html/storage:ro
+    depends_on:
+      - app
+    networks:
+      - default
+
+  # php artisan schedule:work (pickdrop:run-ops every 5 minutes, daily reset, reminders)
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    restart: unless-stopped
+    user: www-data
+    command: ["php", "artisan", "schedule:work"]
+    environment: *env
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      - app
+    networks:
+      - default
+      - coolify
+
+  # php artisan queue:work (emails, notifications)
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    restart: unless-stopped
+    user: www-data
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90"]
+    environment: *env
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      - app
+    networks:
+      - default
+      - coolify
+
+volumes:
+  storage:
+
+networks:
+  coolify:
+    external: true
