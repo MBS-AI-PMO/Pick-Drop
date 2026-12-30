@@ -7,7 +7,7 @@
     .requests-table > tbody > tr > td { padding-left: 7px !important; padding-right: 7px !important; }
     .requests-table > thead > tr > th:first-child,
     .requests-table > tbody > tr > td:first-child { padding-left: 16px !important; }
-    .requests-table .trip-route-compact { width: 205px; }
+    .requests-table .trip-route-compact { width: 225px; }
   }
 </style>
 @endpush
@@ -151,7 +151,7 @@
             <th class="py-3">Requested by</th>
             <th class="py-3">Type</th>
             <th class="py-3">Trip</th>
-            <th class="py-3">Route (From → To)</th>
+            <th class="py-3">Pickup → Drop-off</th>
             <th class="py-3">Driver</th>
             <th class="py-3">Payment</th>
             <th class="py-3">Status</th>
