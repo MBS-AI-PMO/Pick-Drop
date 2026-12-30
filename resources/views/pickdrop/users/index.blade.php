@@ -1,5 +1,36 @@
 @extends('layout.master')
 
+@push('style')
+<style>
+.ud-photo {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #dbe7f7;
+  color: #1f4e79;
+  font-weight: 600;
+}
+.ud-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ud-clip { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.min-w-0 { min-width: 0; }
+.ud-section { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--bs-border-color); }
+.ud-section h6 { margin-bottom: 0.75rem; font-weight: 600; }
+.ud-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem 1.5rem; margin: 0; }
+.ud-grid .ud-wide { grid-column: 1 / -1; }
+.ud-grid dt { margin-bottom: 0.1rem; color: var(--bs-secondary-color); font-size: 0.8125rem; font-weight: 400; }
+.ud-grid dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.ud-child + .ud-child { margin-top: 0.85rem; }
+@media (max-width: 1399.98px) {
+  .table.ud-table thead th, .table.ud-table tbody td { padding-left: 0.55rem !important; padding-right: 0.55rem !important; }
+}
+@media (max-width: 575.98px) { .ud-grid { grid-template-columns: 1fr; } }
+</style>
+@endpush
+
 @section('content')
 
 {{-- Page Header --}}
@@ -73,12 +104,12 @@
 <div class="card">
   <div class="card-body p-0">
     <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
+      <table class="table table-hover align-middle mb-0 ud-table">
         <thead class="table-light">
           <tr>
             <th class="ps-4 py-3">#</th>
-            <th class="py-3">Name</th>
-            <th class="py-3">Email</th>
+            <th class="py-3">User</th>
+            <th class="py-3">Contact</th>
             <th class="py-3">Role</th>
             <th class="py-3">Details</th>
             <th class="py-3">Status</th>
@@ -91,8 +122,20 @@
           @forelse($users as $user)
           <tr>
             <td class="ps-4 py-3 text-muted">{{ $users->firstItem() + $loop->index }}</td>
-            <td class="ps-2 py-3 fw-semibold">{{ $user->name }}</td>
-            <td class="py-3 text-secondary">{{ $user->email }}</td>
+            <td class="py-3">
+              <div class="d-flex align-items-center gap-2">
+                @include('pickdrop.users.partials.photo', ['size' => 38])
+                <div>
+                  <div class="fw-semibold">{{ $user->name }}</div>
+                  <div class="small text-secondary">{{ $user->email }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3">
+              @php $address = $user->homeAddress() ?: $user->city?->name; @endphp
+              <div>{{ $user->contactPhone() ?: 'No phone' }}</div>
+              @if($address)<div class="small text-secondary ud-clip" title="{{ $address }}">{{ $address }}</div>@endif
+            </td>
             <td class="py-3">
               @php
                   $roleClass = match(strtolower($user->role)) {
@@ -102,9 +145,9 @@
                       default   => 'secondary'
                   };
               @endphp
-              <span class="badge bg-{{ $roleClass }}-subtle text-{{ $roleClass }}">{{ $user->role }}</span>
+              <span class="badge bg-{{ $roleClass }}-subtle text-{{ $roleClass }}-emphasis">{{ ucfirst($user->role) }}</span>
             </td>
-            <td class="py-3 text-secondary">{{ is_array($user->details) ? json_encode($user->details) : ($user->details ?: '—') }}</td>
+            <td class="py-3">@include('pickdrop.users.partials.summary')</td>
             <td class="py-3">
               @php $accountStatus = trim((string) ($user->status ?? '')); @endphp
               @if(strtolower($accountStatus) === 'active')
@@ -144,10 +187,12 @@
                     'email' => $user->email,
                     'role' => $user->role,
                     'status' => $user->status,
-                    'details' => is_array($user->details) ? null : $user->details,
+                    'phone' => $user->contactPhone(),
+                    'address' => $user->homeAddress(),
                     'can_verify' => $showsVerification && $kycStatus !== 'approved',
                 ];
               @endphp
+              <template id="user-details-{{ $user->id }}">@include('pickdrop.users.partials.details')</template>
               <div class="action-btns">
                 <button type="button" class="action-btn action-btn-view" title="View"
                         onclick="openViewModal(event, {{ json_encode($userPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}, {{ json_encode($verifiedLabel, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }})">
@@ -227,8 +272,12 @@
               </select>
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold">Details</label>
-              <input type="text" name="details" class="form-control" placeholder="e.g. Child: Emma / Vehicle: Bus #45">
+              <label class="form-label fw-semibold">Phone Number</label>
+              <input type="tel" name="phone" class="form-control" maxlength="50" placeholder="03XXXXXXXXX">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Address</label>
+              <input type="text" name="address" class="form-control" maxlength="500" placeholder="House, street, area, city">
             </div>
             <div class="col-12">
               <label for="addUserPassword" class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
@@ -297,8 +346,12 @@
               </select>
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold">Details</label>
-              <input type="text" name="details" id="editUserDetails" class="form-control">
+              <label class="form-label fw-semibold">Phone Number</label>
+              <input type="tel" name="phone" id="editUserPhone" class="form-control" maxlength="50" placeholder="03XXXXXXXXX">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Address</label>
+              <input type="text" name="address" id="editUserAddress" class="form-control" maxlength="500" placeholder="House, street, area, city">
             </div>
             <div class="col-12">
               <label for="editUserPassword" class="form-label fw-semibold">Password
@@ -335,41 +388,14 @@
 </div>
 
 {{-- ========== VIEW USER MODAL ========== --}}
-<div class="modal fade" id="viewUserModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
+<div class="modal fade" id="viewUserModal" tabindex="-1" aria-labelledby="viewUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title fw-bold">User Details</h5>
+        <h5 class="modal-title fw-bold" id="viewUserModalLabel">User Details</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
-        <div class="row g-3 view-user-grid">
-          <div class="col-12">
-            <label class="form-label mb-1">Full Name</label>
-            <div class="fw-semibold text-break" id="viewUserName">—</div>
-          </div>
-          <div class="col-12">
-            <label class="form-label mb-1">Email Address</label>
-            <div class="fw-semibold text-break" id="viewUserEmail">—</div>
-          </div>
-          <div class="col-sm-6">
-            <label class="form-label mb-1">Role</label>
-            <div class="fw-semibold text-break" id="viewUserRole">—</div>
-          </div>
-          <div class="col-sm-6">
-            <label class="form-label mb-1">Status</label>
-            <div class="fw-semibold text-break" id="viewUserStatus">—</div>
-          </div>
-          <div class="col-12">
-            <label class="form-label mb-1">Verified</label>
-            <div class="fw-semibold text-break" id="viewUserVerified">—</div>
-          </div>
-          <div class="col-12">
-            <label class="form-label mb-1">Details</label>
-            <div class="fw-semibold text-break" id="viewUserDetails">—</div>
-          </div>
-        </div>
-      </div>
+      <div class="modal-body" id="viewUserBody"></div>
       <div class="modal-footer">
         <form id="verifyUserForm" method="POST" class="d-none"
               onsubmit="return confirmAction(event, this, 'Mark this user as verified?')">
@@ -438,20 +464,13 @@
 
   function openViewModal(event, user, verifiedLabel) {
     event.preventDefault();
-    document.getElementById('viewUserName').textContent = user.name || '—';
-    document.getElementById('viewUserEmail').textContent = user.email || '—';
-    document.getElementById('viewUserRole').textContent = user.role || '—';
-    document.getElementById('viewUserStatus').textContent = user.status || 'Pending';
-    document.getElementById('viewUserVerified').textContent = verifiedLabel || '—';
+    document.getElementById('viewUserBody').replaceChildren(document.getElementById('user-details-' + user.id).content.cloneNode(true));
     const verifyForm = document.getElementById('verifyUserForm');
     if (verifyForm) {
       const canVerify = verifiedLabel && verifiedLabel !== 'Verified';
       verifyForm.classList.toggle('d-none', !canVerify);
       verifyForm.action = userUpdateBase + '/' + user.id + '/verify';
     }
-    document.getElementById('viewUserDetails').textContent = (typeof user.details === 'object' && user.details)
-      ? JSON.stringify(user.details)
-      : (user.details || '—');
     viewUserModal.show();
   }
 
@@ -471,9 +490,8 @@
     document.getElementById('editUserEmail').value   = user.email   || '';
     selectSavedValue(document.getElementById('editUserRole'), user.role || 'Parent');
     selectSavedValue(document.getElementById('editUserStatus'), user.status || 'Active');
-    document.getElementById('editUserDetails').value = (typeof user.details === 'object' && user.details)
-      ? ''
-      : (user.details || '');
+    document.getElementById('editUserPhone').value   = user.phone   || '';
+    document.getElementById('editUserAddress').value = user.address || '';
     const editPassword = document.getElementById('editUserPassword');
     const editToggle = document.getElementById('toggleEditUserPassword');
     if (editPassword) {

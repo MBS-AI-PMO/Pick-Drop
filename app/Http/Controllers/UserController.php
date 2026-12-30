@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Area;
 use App\Models\User;
 use App\Models\Notification;
 use App\Support\AppPagination;
@@ -15,7 +16,17 @@ class UserController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = User::with(['driverVerification', 'parentSelfVerification'])
+            $query = User::with([
+                'city',
+                'driverVerification',
+                'parentSelfVerification',
+                'vehicleVerification.category',
+                'assignedVehicle.category',
+                'students.school',
+                'commuteProfile.pickupArea',
+                'commuteProfile.dropArea',
+            ])
+                ->withCount(['pickupRequests', 'driverPickupRequests'])
                 ->whereNotIn('role', ['Admin', 'Super Admin']);
 
             if ($request->filled('search')) {
@@ -23,6 +34,7 @@ class UserController extends Controller
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
                       ->orWhere('email', 'like', "%{$search}%")
+                      ->orWhere('phone', 'like', "%{$search}%")
                       ->orWhere('details', 'like', "%{$search}%");
                 });
             }
@@ -33,7 +45,10 @@ class UserController extends Controller
 
             $users = $query->paginate(AppPagination::PER_PAGE)->withQueryString();
 
-            return view('pickdrop.users.index', compact('users'));
+            $areaIds = $users->pluck('service_areas')->filter()->flatten()->unique();
+            $areaNames = $areaIds->isEmpty() ? collect() : Area::whereIn('id', $areaIds)->pluck('name', 'id');
+
+            return view('pickdrop.users.index', compact('users', 'areaNames'));
         } catch (\Throwable $e) {
             Log::error('Failed to load users index', [
                 'error' => $e->getMessage(),
@@ -53,7 +68,8 @@ class UserController extends Controller
             'password' => 'required|string|min:8',
             'role'     => ['required', 'in:Driver,Parent,Self'],
             'status'   => ['required', 'in:Active,Inactive,Pending'],
-            'details'  => 'nullable|string',
+            'phone'    => ['nullable', 'string', 'max:50', 'unique:users,phone'],
+            'address'  => ['nullable', 'string', 'max:500'],
         ]);
 
         try {
@@ -63,7 +79,8 @@ class UserController extends Controller
     'password' => Hash::make($request->password),
     'role'     => $request->role,
     'status'   => $request->status,
-    'details'  => $request->details,
+    'phone'    => $request->input('phone') ?: null,
+    'details'  => $this->contactDetails([], $request),
 ]);
 Notification::create([
     'title' => 'New User',
@@ -96,10 +113,13 @@ Notification::create([
             'email'   => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'role'    => ['required', 'in:Driver,Parent,Self'],
             'status'  => ['required', 'in:Active,Inactive,Pending'],
-            'details' => 'nullable|string',
+            'phone'   => ['nullable', 'string', 'max:50', Rule::unique('users', 'phone')->ignore($user->id)],
+            'address' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $data = $request->only(['name', 'email', 'role', 'status', 'details']);
+        $data = $request->only(['name', 'email', 'role', 'status']);
+        $data['phone'] = $request->input('phone') ?: null;
+        $data['details'] = $this->contactDetails($user->details, $request);
 
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
@@ -203,6 +223,26 @@ Notification::create([
 
             return redirect()->route('users.index')->with('error', 'Failed to delete user: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Puts phone and address where the mobile apps read them, keeping anything else already saved.
+     *
+     * @return array<string, mixed>
+     */
+    private function contactDetails(mixed $current, Request $request): array
+    {
+        $details = is_array($current) ? $current : (filled($current) ? ['note' => $current] : []);
+        $address = $request->input('address') ?: null;
+
+        if ($request->input('role') === 'Driver') {
+            $details['home_address'] = $address;
+        } else {
+            $details['address'] = $address;
+            $details['contact'] = $request->input('phone') ?: null;
+        }
+
+        return $details;
     }
 
     private function mergeCanonicalRoleAndStatus(Request $request): void

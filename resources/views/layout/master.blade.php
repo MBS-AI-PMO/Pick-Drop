@@ -1351,6 +1351,7 @@ Author: PickDrop Team
         border-color: var(--pd-theme-border, rgba(255,255,255,0.08)) !important;
     }
     .bg-primary-subtle, .bg-primary.bg-opacity-10 { background-color: rgba(31, 78, 121, 0.1) !important; color: var(--pd-primary) !important;}
+    [data-bs-theme="dark"] .bg-primary-subtle, [data-bs-theme="dark"] .bg-primary.bg-opacity-10 { background-color: rgba(110, 168, 230, 0.18) !important; color: #a9cdf5 !important;}
     .navbar .search-form .input-group-text,
     .navbar .search-form .form-control {
         background: transparent !important;
@@ -1453,6 +1454,8 @@ Author: PickDrop Team
         letter-spacing: -0.02em;
         margin-bottom: 4px !important;
     }
+    [data-bs-theme="dark"] .grid-margin h4,
+    [data-bs-theme="dark"] .page-content h4 { color: #f4f7fb !important; }
     .grid-margin p {
         font-size: 12.5px;
         line-height: 1.45;
