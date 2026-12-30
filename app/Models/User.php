@@ -124,6 +124,23 @@ class User extends Authenticatable
             $firstAdmin->update(['role' => 'Super Admin']);
         }
     }
+
+    public function contactPhone(): ?string
+    {
+        return $this->phone ?: (is_array($this->details) ? ($this->details['contact'] ?? null) : null);
+    }
+
+    /**
+     * Address from the profile, or from the KYC form when the profile has none.
+     */
+    public function homeAddress(): ?string
+    {
+        $details = is_array($this->details) ? $this->details : [];
+        $verification = $this->isParentSelf() ? $this->parentSelfVerification : $this->driverVerification;
+
+        return ($details['address'] ?? null) ?: ($details['home_address'] ?? null) ?: $verification?->address;
+    }
+
     public function vehicle()
     {
         return $this->hasOne(Vehicle::class, 'driver_id');
