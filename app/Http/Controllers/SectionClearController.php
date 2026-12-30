@@ -49,7 +49,7 @@ class SectionClearController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->route($redirect)->with('error', 'Failed to clear this section: '.$e->getMessage());
+            return redirect()->route($redirect)->with('error', 'Failed to clear this section: '.friendly_error($e));
         }
 
         if ($deleted === 0 && $failed === 0) {

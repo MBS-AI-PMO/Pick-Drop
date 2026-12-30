@@ -190,12 +190,12 @@ class ReportController extends Controller
         }
 
         if ($period === 'custom') {
-            $from = $request->filled('from')
-                ? Carbon::parse($request->input('from'))->startOfDay()
-                : $now->copy()->startOfMonth();
-            $to = $request->filled('to')
-                ? Carbon::parse($request->input('to'))->endOfDay()
-                : $now->copy()->endOfDay();
+            // An unreadable date falls back to the default instead of breaking the page.
+            $parse = fn (string $key) => $request->filled($key)
+                ? rescue(fn () => Carbon::parse($request->string($key)->toString()), null, false)
+                : null;
+            $from = $parse('from')?->startOfDay() ?? $now->copy()->startOfMonth();
+            $to = $parse('to')?->endOfDay() ?? $now->copy()->endOfDay();
 
             if ($from->greaterThan($to)) {
                 [$from, $to] = [$to->copy()->startOfDay(), $from->copy()->endOfDay()];

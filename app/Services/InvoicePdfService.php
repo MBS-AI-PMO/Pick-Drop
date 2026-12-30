@@ -6,6 +6,7 @@ use App\Models\Invoice;
 use App\Models\PaymentSetting;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Illuminate\Support\Facades\File;
 
 class InvoicePdfService
 {
@@ -19,15 +20,32 @@ class InvoicePdfService
             'invoice' => $invoice,
             'settings' => $settings,
             'isReceipt' => $isReceipt,
-            'brand' => 'PickDrop',
         ])->render();
 
         $options = new Options();
         $options->set('isRemoteEnabled', false);
         $options->set('isHtml5ParserEnabled', true);
         $options->set('defaultFont', 'Helvetica');
+        $options->set('chroot', [base_path()]);
+        // Dompdf multiplies line-height by the font's own height (1.2207 for Carlito). Cancel that out so
+        // line spacing matches the browser.
+        $options->set('fontHeightRatio', 1 / 1.2207);
+
+        // Dompdf keeps prepared copies of our fonts; vendor/ may be read-only on the server.
+        $fontDir = storage_path('framework/cache/dompdf');
+        File::ensureDirectoryExists($fontDir);
+        $options->set('fontDir', $fontDir);
+        $options->set('fontCache', $fontDir);
 
         $dompdf = new Dompdf($options);
+        // The same font files the on-screen invoice uses.
+        foreach (['Regular' => ['normal', 'normal'], 'Bold' => ['bold', 'normal'], 'Italic' => ['normal', 'italic']] as $file => [$weight, $style]) {
+            $dompdf->getFontMetrics()->registerFont(
+                ['family' => 'Carlito', 'weight' => $weight, 'style' => $style],
+                public_path("fonts/carlito/Carlito-{$file}.ttf")
+            );
+        }
+
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();

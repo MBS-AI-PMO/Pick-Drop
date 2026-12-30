@@ -53,7 +53,7 @@ class ParentSelfVerificationController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to load verifications: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load verifications: ' . friendly_error($e));
         }
     }
 
@@ -164,7 +164,7 @@ class ParentSelfVerificationController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to update verification: ' . $e->getMessage());
+                ->with('error', 'Failed to update verification: ' . friendly_error($e));
         }
     }
 
@@ -224,7 +224,7 @@ class ParentSelfVerificationController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to update status: ' . friendly_error($e));
         }
     }
 

@@ -23,7 +23,10 @@
   <div class="d-flex flex-wrap gap-2">
     <a href="{{ route('payments.index') }}" class="btn btn-outline-dark">Back</a>
     <a href="{{ route('payments.print', $invoice) }}" target="_blank" class="btn btn-outline-dark">
-      <i data-lucide="printer" class="icon-xs me-1"></i> Print
+      <i data-lucide="printer" class="icon-xs me-1"></i> View / Print
+    </a>
+    <a href="{{ route('payments.pdf', $invoice) }}" class="btn btn-outline-dark">
+      <i data-lucide="download" class="icon-xs me-1"></i> Download PDF
     </a>
     <form method="POST" action="{{ route('payments.destroy', $invoice) }}" onsubmit="confirmDeleteInvoice(event, this)">
       @csrf
@@ -258,7 +261,7 @@
             @endforeach
           </select>
           <label class="form-label">Amount received</label>
-          <input type="number" step="0.01" min="0.01" name="amount" class="form-control mb-3"
+          <input type="number" step="0.01" min="0.01" max="{{ $invoice->balance() }}" name="amount" class="form-control mb-3"
                  value="{{ old('amount', $invoice->balance()) }}" required>
           <label class="form-label">Transaction reference</label>
           <input type="text" name="reference" class="form-control mb-3" placeholder="Bank reference / slip number" value="{{ old('reference') }}">

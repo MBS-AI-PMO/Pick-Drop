@@ -48,7 +48,7 @@ class VehicleVerificationController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to load vehicle verifications: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load vehicle verifications: ' . friendly_error($e));
         }
     }
 
@@ -146,7 +146,7 @@ class VehicleVerificationController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to update verification: ' . $e->getMessage());
+                ->with('error', 'Failed to update verification: ' . friendly_error($e));
         }
     }
 
@@ -200,7 +200,7 @@ class VehicleVerificationController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to update status: ' . friendly_error($e));
         }
     }
 

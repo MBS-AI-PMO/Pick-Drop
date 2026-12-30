@@ -10,8 +10,10 @@ class EnsurePanelAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user()?->isPanelAdmin()) {
-            abort(403, 'Only Admin can manage institutions.');
+        $user = $request->user();
+
+        if (! $user?->isPanelAdmin() || $user->isInactive()) {
+            abort(403, 'Only an active admin can open this page.');
         }
 
         return $next($request);

@@ -63,7 +63,7 @@ class PaymentSettingController extends Controller
         } catch (Throwable $e) {
             Log::error('Failed to save payment settings', ['error' => $e->getMessage()]);
 
-            return back()->withInput()->with('error', 'Failed to save payment settings: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Failed to save payment settings: ' . friendly_error($e));
         }
     }
 }

@@ -32,6 +32,7 @@
     </div>
   </div>
 </div>
+<template id="fleetRoute"><x-trip-route compact class="my-2 w-100" /></template>
 @endsection
 
 @push('custom-scripts')
@@ -115,8 +116,15 @@
       item.className = 'list-group-item list-group-item-action text-start';
       item.innerHTML = '<div class="fw-semibold">#' + trip.id + ' · ' + (trip.passenger || 'Passenger') + '</div>'
         + '<div class="small text-secondary">' + (trip.driver?.name || 'No driver') + ' · ' + (trip.vehicle?.plate || 'No plate') + '</div>'
-        + '<div class="small">' + (trip.pickup || '') + ' → ' + (trip.drop || '') + '</div>'
+        + '<div class="js-route"></div>'
         + '<span class="badge bg-body-secondary text-body border mt-1">' + (trip.status || '') + '</span>';
+
+      const route = document.getElementById('fleetRoute').content.firstElementChild.cloneNode(true);
+      [trip.pickup, trip.drop].forEach((place, i) => {
+        const el = route.querySelectorAll('.trip-route-place')[i];
+        el.textContent = el.title = place || 'Not provided';
+      });
+      item.querySelector('.js-route').replaceWith(route);
 
       if (trip.driver?.lat && trip.driver?.lng && map) {
         const marker = L.marker([trip.driver.lat, trip.driver.lng]).addTo(map)

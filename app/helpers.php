@@ -93,3 +93,20 @@ function list_return_url(string $routeName, array $allowed = ['search', 'status'
         ? $fallback
         : route($routeName, $allowedQuery);
 }
+
+/**
+ * Error text that is safe to show on screen: our own messages pass through, database errors become plain English.
+ * The full technical error is still written to the log by the caller.
+ */
+function friendly_error(\Throwable $e): string
+{
+    if (! $e instanceof \PDOException) {
+        return $e->getMessage();
+    }
+
+    return match ((int) ($e->errorInfo[1] ?? 0)) {
+        1451 => 'This record is still being used by other records, so it cannot be deleted.',
+        1062 => 'A record with the same details already exists.',
+        default => 'Something went wrong while saving. Please try again.',
+    };
+}

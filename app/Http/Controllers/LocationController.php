@@ -47,7 +47,7 @@ class LocationController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to load locations: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load locations: ' . friendly_error($e));
         }
     }
 
@@ -76,7 +76,7 @@ class LocationController extends Controller
             return view('pickdrop.locations.areas', compact('areas', 'cities'));
         } catch (\Throwable $e) {
             Log::error('Failed to load areas index', ['error' => $e->getMessage()]);
-            return redirect()->back()->with('error', 'Failed to load areas: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load areas: ' . friendly_error($e));
         }
     }
 
@@ -109,7 +109,7 @@ class LocationController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to create city: ' . $e->getMessage());
+                ->with('error', 'Failed to create city: ' . friendly_error($e));
         }
     }
 
@@ -165,7 +165,7 @@ class LocationController extends Controller
 
             return redirect()
                 ->back()
-                ->with('error', 'Failed to import cities: ' . $e->getMessage());
+                ->with('error', 'Failed to import cities: ' . friendly_error($e));
         }
     }
 
@@ -199,7 +199,7 @@ class LocationController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to update city: ' . $e->getMessage());
+                ->with('error', 'Failed to update city: ' . friendly_error($e));
         }
     }
 
@@ -215,7 +215,7 @@ class LocationController extends Controller
                 'error'   => $e->getMessage(),
             ]);
 
-            return redirect()->route('locations.cities.index')->with('error', 'Failed to delete city: ' . $e->getMessage());
+            return redirect()->route('locations.cities.index')->with('error', 'Failed to delete city: ' . friendly_error($e));
         }
     }
 
@@ -253,7 +253,7 @@ class LocationController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to create area: ' . $e->getMessage());
+                ->with('error', 'Failed to create area: ' . friendly_error($e));
         }
     }
 
@@ -292,7 +292,7 @@ class LocationController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to update area: ' . $e->getMessage());
+                ->with('error', 'Failed to update area: ' . friendly_error($e));
         }
     }
 
@@ -308,7 +308,7 @@ class LocationController extends Controller
                 'error'   => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to delete area: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to delete area: ' . friendly_error($e));
         }
     }
 
@@ -675,7 +675,7 @@ class LocationController extends Controller
         } catch (\Throwable $e) {
             Log::error('Failed to load location points', ['error' => $e->getMessage()]);
 
-            return redirect()->back()->with('error', 'Failed to load pickup/drop points: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load pickup/drop points: ' . friendly_error($e));
         }
     }
 

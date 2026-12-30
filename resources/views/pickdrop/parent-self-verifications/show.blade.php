@@ -139,15 +139,15 @@
                 <label class="text-muted small">Office Name</label>
                 <div class="fw-semibold">{{ $commute->office_name ?: '—' }}</div>
               </div>
-              <div class="col-md-6">
-                <label class="text-muted small">Pickup</label>
-                <div class="fw-semibold">{{ $commute->pickup_point }}</div>
-                <small class="text-muted">{{ $commute->pickupArea?->name }} · {{ $commute->pickup_time ? substr((string) $commute->pickup_time, 0, 5) : '—' }}</small>
-              </div>
-              <div class="col-md-6">
-                <label class="text-muted small">Drop / Office</label>
-                <div class="fw-semibold">{{ $commute->drop_point }}</div>
-                <small class="text-muted">{{ $commute->dropArea?->name }} · {{ $commute->drop_time ? substr((string) $commute->drop_time, 0, 5) : '—' }}</small>
+              <div class="col-12">
+                @php
+                  $stopNote = fn ($area, $time) => collect([$area?->name, $time ? substr((string) $time, 0, 5) : null])->filter()->implode(' · ');
+                @endphp
+                <x-trip-route
+                  :from="$commute->pickup_point"
+                  :from-note="$stopNote($commute->pickupArea, $commute->pickup_time)"
+                  :to="$commute->drop_point"
+                  :to-note="$stopNote($commute->dropArea, $commute->drop_time)" />
               </div>
               <div class="col-12">
                 <label class="text-muted small">Days</label>

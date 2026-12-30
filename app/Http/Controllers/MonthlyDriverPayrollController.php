@@ -111,7 +111,7 @@ class MonthlyDriverPayrollController extends Controller
                 $request->user()
             );
         } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
 
         $payrolls->generate($payroll->month, $payroll->driver_id);

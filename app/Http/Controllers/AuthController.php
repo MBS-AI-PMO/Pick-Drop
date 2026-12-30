@@ -37,7 +37,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         // Only Super Admin and Admin can log in
-        if (! Auth::user()->isPanelAdmin()) {
+        if (! Auth::user()->isPanelAdmin() || Auth::user()->isInactive()) {
             $user = Auth::user();
             Auth::logout();
 
@@ -48,7 +48,9 @@ class AuthController extends Controller
                 $user
             );
 
-            return back()->with('error', 'Access denied. Only Admin can login.');
+            return back()->with('error', $user->isPanelAdmin()
+                ? 'This admin account is inactive. Ask the Super Admin to activate it.'
+                : 'Access denied. Only Admin can login.');
         }
 
         User::ensureSuperAdminExists();

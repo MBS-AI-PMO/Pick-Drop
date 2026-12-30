@@ -184,7 +184,7 @@ class DriverPayrollController extends Controller
                 $request->user()
             );
         } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
 
         return redirect()
@@ -207,7 +207,7 @@ class DriverPayrollController extends Controller
                 $generated = $payrolls->generateAllReadyForDriver($user, $request->user());
             }
         } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
 
         return back()->with('success', count($generated).' driver bill(s) generated.');
@@ -218,7 +218,7 @@ class DriverPayrollController extends Controller
         try {
             $payrolls->approve($bill, $request->user());
         } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
 
         return back()->with('success', 'Driver bill approved.');
@@ -233,7 +233,7 @@ class DriverPayrollController extends Controller
         try {
             $payrolls->markPaid($bill, $request->user(), $validated['notes'] ?? null);
         } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
 
         return back()->with('success', 'Driver payment recorded.');
@@ -248,7 +248,7 @@ class DriverPayrollController extends Controller
         try {
             $payrolls->reject($bill, $request->user(), $validated['notes'] ?? null);
         } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
 
         return back()->with('success', 'Driver bill rejected.');

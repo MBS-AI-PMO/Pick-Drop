@@ -49,8 +49,8 @@
           'Days' => collect($commute?->days ?? [])->map(fn ($day) => ucfirst(substr($day, 0, 3)))->implode(', '),
           'Pickup time' => $time($commute?->pickup_time),
           'Drop-off time' => $time($commute?->drop_time),
-          'Pickup point' => $commute?->pickup_point ?: $commute?->pickupArea?->name,
-          'Drop-off point' => $commute?->drop_point ?: $commute?->dropArea?->name,
+          'Pickup location (from)' => $commute?->pickup_point ?: $commute?->pickupArea?->name,
+          'Drop-off location (to)' => $commute?->drop_point ?: $commute?->dropArea?->name,
       ];
   }
 

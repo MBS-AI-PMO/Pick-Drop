@@ -54,7 +54,7 @@ class UserController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to load users: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load users: ' . friendly_error($e));
         }
     }
 
@@ -97,7 +97,7 @@ Notification::create([
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to create user: ' . $e->getMessage());
+                ->with('error', 'Failed to create user: ' . friendly_error($e));
         }
     }
 
@@ -142,7 +142,7 @@ Notification::create([
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to update user: ' . $e->getMessage());
+                ->with('error', 'Failed to update user: ' . friendly_error($e));
         }
     }
 
@@ -198,7 +198,7 @@ Notification::create([
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to verify user: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to verify user: ' . friendly_error($e));
         }
     }
 
@@ -221,7 +221,7 @@ Notification::create([
                 'error'   => $e->getMessage(),
             ]);
 
-            return redirect()->route('users.index')->with('error', 'Failed to delete user: ' . $e->getMessage());
+            return redirect()->route('users.index')->with('error', 'Failed to delete user: ' . friendly_error($e));
         }
     }
 

@@ -27,7 +27,7 @@ class PickDropChargeController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to load charges settings: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load charges settings: ' . friendly_error($e));
         }
     }
 
@@ -64,7 +64,7 @@ class PickDropChargeController extends Controller
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Failed to update charges: ' . $e->getMessage());
+                ->with('error', 'Failed to update charges: ' . friendly_error($e));
         }
     }
 }
