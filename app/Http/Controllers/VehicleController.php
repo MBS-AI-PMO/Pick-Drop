@@ -59,7 +59,7 @@ $drivers = User::where('role', 'driver')
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to load vehicles: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load vehicles: ' . friendly_error($e));
         }
     }
     public function assignDriver(Request $request, Vehicle $vehicle)
@@ -164,7 +164,7 @@ if ($request->status == 'Maintenance' && $request->filled('driver_id')) {
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to create vehicle: ' . $e->getMessage());
+                ->with('error', 'Failed to create vehicle: ' . friendly_error($e));
         }
     }
 
@@ -214,7 +214,7 @@ if ($request->status == 'Maintenance' && $request->filled('driver_id')) {
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to update vehicle: ' . $e->getMessage());
+                ->with('error', 'Failed to update vehicle: ' . friendly_error($e));
         }
     }
 
@@ -229,7 +229,7 @@ if ($request->status == 'Maintenance' && $request->filled('driver_id')) {
                 'error'      => $e->getMessage(),
             ]);
 
-            return redirect()->route('vehicles.index')->with('error', 'Failed to delete vehicle: ' . $e->getMessage());
+            return redirect()->route('vehicles.index')->with('error', 'Failed to delete vehicle: ' . friendly_error($e));
         }
     }
 }

@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -52,7 +53,7 @@ class ProfileController extends Controller
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Failed to update profile: ' . $e->getMessage());
+                ->with('error', 'Failed to update profile: ' . friendly_error($e));
         }
     }
 
@@ -108,7 +109,7 @@ class ProfileController extends Controller
 
             return redirect()
                 ->back()
-                ->with('error', 'Failed to update password: ' . $e->getMessage());
+                ->with('error', 'Failed to update password: ' . friendly_error($e));
         }
     }
 
@@ -148,7 +149,7 @@ class ProfileController extends Controller
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Failed to create admin: ' . $e->getMessage());
+                ->with('error', 'Failed to create admin: ' . friendly_error($e));
         }
     }
 
@@ -200,7 +201,7 @@ class ProfileController extends Controller
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', 'Failed to update admin: ' . $e->getMessage());
+                ->with('error', 'Failed to update admin: ' . friendly_error($e));
         }
     }
 
@@ -239,7 +240,7 @@ class ProfileController extends Controller
 
             return redirect()
                 ->route('general.profile')
-                ->with('error', 'Failed to remove admin: ' . $e->getMessage());
+                ->with('error', 'Failed to remove admin: ' . friendly_error($e));
         }
     }
 }

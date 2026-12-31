@@ -59,7 +59,7 @@ class SosAlertController extends Controller
         try {
             app(ShiftDayService::class)->endTripByAdmin($driver);
         } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
 
         $sosAlert->update([

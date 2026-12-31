@@ -31,11 +31,11 @@
                                 $termDays = ($invoice->issue_date && $invoice->due_date) ? max(0, $invoice->issue_date->diffInDays($invoice->due_date)) : null;
                             @endphp
 
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-top:3px solid #1f4e79;border-bottom:1px solid #ececec;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-top:3px solid #2f5496;border-bottom:1px solid #ececec;">
                                 <tr>
                                     <td valign="top" style="padding:16px 0;">
                                         @include('mail.partials.brand-header')
-                                        <p style="margin:10px 0 0;font-size:22px;font-weight:bold;color:#1f4e79;line-height:1.2;">{{ $isReceipt ? 'RECEIPT' : 'INVOICE' }}</p>
+                                        <p style="margin:10px 0 0;font-size:22px;font-weight:bold;color:#2f5496;line-height:1.2;">{{ $isReceipt ? 'RECEIPT' : 'INVOICE' }}</p>
                                         <p style="margin:2px 0 0;font-size:11px;font-weight:bold;letter-spacing:1px;color:{{ $stColor }};">{{ $stLabel }}</p>
                                     </td>
                                     <td valign="top" align="right" style="padding:16px 0;font-size:12px;line-height:1.6;color:#374151;">
@@ -66,8 +66,8 @@
                                 </tr>
                             </table>
 
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;margin-top:18px;border:1px solid #1f2d4d;font-size:13px;">
-                                <tr style="background:#1f2d4d;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;margin-top:18px;border:1px solid #2f5496;font-size:13px;">
+                                <tr style="background:#2f5496;">
                                     <td style="padding:8px 10px;color:#ffffff;font-size:11px;font-weight:bold;">Description</td>
                                     <td align="center" style="padding:8px 6px;color:#ffffff;font-size:11px;font-weight:bold;">Qty</td>
                                     <td align="right" style="padding:8px 10px;color:#ffffff;font-size:11px;font-weight:bold;white-space:nowrap;">Amount ({{ strtoupper($invoice->currency) }})</td>
@@ -97,7 +97,7 @@
                                     <td colspan="2" align="right" style="padding:7px 10px;border-bottom:1px solid #d7dce4;font-weight:bold;">Paid</td>
                                     <td align="right" style="padding:7px 10px;border-bottom:1px solid #d7dce4;white-space:nowrap;">{{ $paidAmt > 0 ? '-' : '' }}{{ number_format($paidAmt, 2) }}</td>
                                 </tr>
-                                <tr style="background:#dbe4f0;">
+                                <tr style="background:#d9e2f3;">
                                     <td colspan="2" align="right" style="padding:8px 10px;font-weight:bold;">Balance due</td>
                                     <td align="right" style="padding:8px 10px;font-weight:bold;white-space:nowrap;">{{ number_format($bal, 2) }}</td>
                                 </tr>

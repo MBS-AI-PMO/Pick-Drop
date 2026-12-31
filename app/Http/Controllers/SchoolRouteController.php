@@ -60,7 +60,7 @@ class SchoolRouteController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to load routes: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load routes: ' . friendly_error($e));
         }
     }
 
@@ -83,7 +83,7 @@ class SchoolRouteController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->route('routes.index')->with('error', 'Failed to open create route form: ' . $e->getMessage());
+            return redirect()->route('routes.index')->with('error', 'Failed to open create route form: ' . friendly_error($e));
         }
     }
 
@@ -168,7 +168,7 @@ class SchoolRouteController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to create route: ' . $e->getMessage());
+                ->with('error', 'Failed to create route: ' . friendly_error($e));
         }
     }
 
@@ -193,7 +193,7 @@ class SchoolRouteController extends Controller
                 'error'    => $e->getMessage(),
             ]);
 
-            return redirect()->route('routes.index')->with('error', 'Failed to open edit route form: ' . $e->getMessage());
+            return redirect()->route('routes.index')->with('error', 'Failed to open edit route form: ' . friendly_error($e));
         }
     }
 
@@ -278,7 +278,7 @@ class SchoolRouteController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to update route: ' . $e->getMessage());
+                ->with('error', 'Failed to update route: ' . friendly_error($e));
         }
     }
 
@@ -294,7 +294,7 @@ class SchoolRouteController extends Controller
                 'error'    => $e->getMessage(),
             ]);
 
-            return redirect()->route('routes.index')->with('error', 'Failed to delete route: ' . $e->getMessage());
+            return redirect()->route('routes.index')->with('error', 'Failed to delete route: ' . friendly_error($e));
         }
     }
 

@@ -84,7 +84,7 @@ class DriverMonthlyPaymentController extends Controller
         } catch (RuntimeException $e) {
             return back()
                 ->withInput()
-                ->with('error', $e->getMessage());
+                ->with('error', friendly_error($e));
         }
 
         return redirect()
@@ -108,7 +108,7 @@ class DriverMonthlyPaymentController extends Controller
         try {
             $payments->markPaid($invoice, $request->user());
         } catch (RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
 
         return back()->with('success', $invoice->invoice_number . ' marked as paid.');

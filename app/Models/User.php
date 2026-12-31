@@ -95,6 +95,11 @@ class User extends Authenticatable
         return strcasecmp(trim((string) $this->role), 'Super Admin') === 0;
     }
 
+    public function isInactive(): bool
+    {
+        return strcasecmp(trim((string) $this->status), 'Inactive') === 0;
+    }
+
     public function isPanelAdmin(): bool
     {
         $role = strtolower(trim((string) $this->role));

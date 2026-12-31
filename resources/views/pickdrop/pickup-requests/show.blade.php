@@ -82,23 +82,15 @@
             <label class="text-muted small">Days</label>
             <div class="fw-semibold">{{ $days ?: '—' }}</div>
           </div>
-          <div class="col-md-6">
-            <label class="text-muted small">Pickup area</label>
-            <div class="fw-semibold">{{ $requestItem->area?->name ?? '—' }}</div>
-          </div>
-          <div class="col-md-6">
-            <label class="text-muted small">Drop area</label>
-            <div class="fw-semibold">{{ $requestItem->dropArea?->name ?? '—' }}</div>
-          </div>
-          <div class="col-md-6">
-            <label class="text-muted small">Pickup point</label>
-            <div class="fw-semibold">{{ $requestItem->pickup_point ?: '—' }}</div>
-            <small class="text-muted">{{ $requestItem->pickup_time ? substr((string) $requestItem->pickup_time, 0, 5) : '—' }}</small>
-          </div>
-          <div class="col-md-6">
-            <label class="text-muted small">Drop point</label>
-            <div class="fw-semibold">{{ $requestItem->drop_point ?: '—' }}</div>
-            <small class="text-muted">{{ $requestItem->drop_time ? substr((string) $requestItem->drop_time, 0, 5) : '—' }}</small>
+          <div class="col-12">
+            @php
+              $stopNote = fn ($area, $time) => collect([$area?->name, $time ? substr((string) $time, 0, 5) : null])->filter()->implode(' · ');
+            @endphp
+            <x-trip-route
+              :from="$requestItem->pickup_point"
+              :from-note="$stopNote($requestItem->area, $requestItem->pickup_time)"
+              :to="$requestItem->drop_point"
+              :to-note="$stopNote($requestItem->dropArea, $requestItem->drop_time)" />
           </div>
           <div class="col-md-6">
             <label class="text-muted small">Scheduled date</label>
@@ -118,9 +110,9 @@
             <div class="fw-semibold">{{ $requestItem->tripModeLabel() }}</div>
             <small class="text-muted">
               @if($requestItem->tripMode() === \App\Models\PickupRequest::TRIP_ROUND)
-                Morning A to B, return B to A (pick up from the drop point, drop at the morning pickup).
+                Goes from the pickup location to the drop-off location, then returns to the pickup location.
               @else
-                One direction only. No return.
+                Goes from the pickup location to the drop-off location only. No return.
               @endif
             </small>
           </div>
@@ -130,18 +122,20 @@
 
     <div class="card mb-3">
       <div class="card-header">
-        <h6 class="mb-0">Pickup &amp; drop points</h6>
+        <h6 class="mb-0">Stops in order</h6>
       </div>
       <div class="card-body">
         @php $journey = $requestItem->journeyApiArray(); @endphp
-        <p class="text-secondary small mb-3">{{ $journey['rule'] ?? 'Passenger is dropped back at the same place they were picked up.' }}</p>
+        <p class="text-secondary small mb-3">{{ $journey['round_trip']
+          ? 'The driver makes these stops from top to bottom. The return trip runs the same route in the opposite direction.'
+          : 'The driver makes these stops from top to bottom. There is no return trip.' }}</p>
         @forelse(($journey['stops'] ?? []) as $stop)
           <div class="d-flex justify-content-between align-items-start mb-2 pb-2 {{ !$loop->last ? 'border-bottom' : '' }}">
             <div>
-              <div class="fw-semibold">{{ $stop['sequence'] ?? $loop->iteration }}. {{ $stop['action'] ?? $stop['point'] }}</div>
-              <small class="text-muted">{{ ucfirst($stop['leg'] ?? 'outbound') }} · {{ $stop['point'] ?? '—' }} · {{ $stop['time'] ?? '—' }}</small>
+              <div class="fw-semibold">{{ $stop['sequence'] ?? $loop->iteration }}. {{ $stop['point'] ?? '—' }}</div>
+              <small class="text-muted">{{ ($stop['leg'] ?? 'outbound') === 'return' ? 'Return trip' : 'Outbound trip' }} · {{ $stop['time'] ?? '—' }}</small>
             </div>
-            <span class="badge text-bg-light">{{ ($stop['virtual'] ?? false) ? 'Return' : ucfirst($stop['type'] ?? 'stop') }}</span>
+            <span class="badge text-bg-light">{{ ($stop['type'] ?? '') === \App\Models\PickupRequestStop::TYPE_DROP ? 'Drop-off (To)' : 'Pickup (From)' }}</span>
           </div>
         @empty
           <p class="text-muted mb-0">No stops recorded yet.</p>

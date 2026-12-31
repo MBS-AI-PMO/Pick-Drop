@@ -7,6 +7,7 @@ use App\Models\Payment;
 use App\Models\PaymentSetting;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\InvoicePdfService;
 use App\Services\InvoiceService;
 use App\Services\StripeService;
 use App\Support\AppPagination;
@@ -56,7 +57,7 @@ class InvoiceController extends Controller
 
             return back()->with('success', 'Screenshot status updated to '.$label.'.');
         } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
     }
 
@@ -148,7 +149,7 @@ class InvoiceController extends Controller
         } catch (Throwable $e) {
             Log::error('Failed to create invoice', ['error' => $e->getMessage()]);
 
-            return back()->withInput()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', friendly_error($e));
         }
     }
 
@@ -162,12 +163,30 @@ class InvoiceController extends Controller
         return view('pickdrop.payments.show', compact('invoice', 'settings', 'banks'));
     }
 
-    public function print(Invoice $invoice)
+    public function print(Request $request, Invoice $invoice)
     {
         $invoice->load(['customer', 'student', 'items', 'payments']);
         $settings = PaymentSetting::current();
+        $isReceipt = $this->wantsReceipt($request, $invoice);
 
-        return view('pickdrop.payments.print', compact('invoice', 'settings'));
+        return view('pickdrop.payments.print', compact('invoice', 'settings', 'isReceipt'));
+    }
+
+    public function pdf(Request $request, Invoice $invoice, InvoicePdfService $pdf)
+    {
+        $isReceipt = $this->wantsReceipt($request, $invoice);
+        $filename = ($isReceipt ? 'Receipt-' : 'Invoice-') . $invoice->invoice_number . '.pdf';
+
+        return response($pdf->output($invoice, PaymentSetting::current(), $isReceipt), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
+    }
+
+    /** Only a fully paid invoice has a receipt. */
+    private function wantsReceipt(Request $request, Invoice $invoice): bool
+    {
+        return $request->query('type') === 'receipt' && $invoice->isPaid();
     }
 
     public function send(Invoice $invoice)
@@ -177,7 +196,7 @@ class InvoiceController extends Controller
 
             return back()->with('success', 'Invoice emailed to ' . $invoice->customer?->email . '.');
         } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
     }
 
@@ -185,9 +204,13 @@ class InvoiceController extends Controller
     {
         $validated = $request->validate([
             'bank_name' => ['required', 'string', 'max:255'],
-            'amount' => ['required', 'numeric', 'min:0.01'],
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:' . $invoice->balance()],
             'reference' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'amount.max' => $invoice->balance() > 0
+                ? 'The amount cannot be more than the remaining balance of ' . $invoice->formatMoney($invoice->balance()) . '.'
+                : 'This invoice has no remaining balance to pay.',
         ]);
 
         $note = 'Bank: ' . $validated['bank_name'];
@@ -227,7 +250,7 @@ class InvoiceController extends Controller
 
             return back()->with('success', $message . $emailNote);
         } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
     }
 
@@ -238,7 +261,7 @@ class InvoiceController extends Controller
 
             return back()->with('success', 'Bank transfer confirmed. Receipt emailed to the customer.');
         } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
     }
 
@@ -253,7 +276,7 @@ class InvoiceController extends Controller
 
             return back()->with('success', 'Bank transfer rejected. Customer can submit payment again.');
         } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
     }
 
@@ -284,7 +307,7 @@ class InvoiceController extends Controller
 
             return back()->with('success', $message);
         } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
     }
 
@@ -295,7 +318,7 @@ class InvoiceController extends Controller
 
             return redirect()->away($session['url']);
         } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
     }
 
@@ -352,7 +375,7 @@ class InvoiceController extends Controller
                 ->route('payments.index')
                 ->with('success', $number . ' deleted.');
         } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
     }
 
@@ -363,7 +386,7 @@ class InvoiceController extends Controller
 
             return back()->with('success', 'Invoice cancelled.');
         } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
     }
 
@@ -379,7 +402,7 @@ class InvoiceController extends Controller
 
             return back()->with('success', 'Payment deleted.');
         } catch (Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', friendly_error($e));
         }
     }
 

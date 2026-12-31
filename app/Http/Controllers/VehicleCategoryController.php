@@ -39,7 +39,7 @@ class VehicleCategoryController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to load vehicle categories: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load vehicle categories: ' . friendly_error($e));
         }
     }
 
@@ -71,7 +71,7 @@ class VehicleCategoryController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to create vehicle category: ' . $e->getMessage());
+                ->with('error', 'Failed to create vehicle category: ' . friendly_error($e));
         }
     }
 
@@ -103,7 +103,7 @@ class VehicleCategoryController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Failed to update vehicle category: ' . $e->getMessage());
+                ->with('error', 'Failed to update vehicle category: ' . friendly_error($e));
         }
     }
 
@@ -118,7 +118,7 @@ class VehicleCategoryController extends Controller
                 'error'               => $e->getMessage(),
             ]);
 
-            return redirect()->route('vehicle-categories.index')->with('error', 'Failed to delete vehicle category: ' . $e->getMessage());
+            return redirect()->route('vehicle-categories.index')->with('error', 'Failed to delete vehicle category: ' . friendly_error($e));
         }
     }
 }

@@ -1,5 +1,17 @@
 @extends('layout.master')
 
+@push('style')
+<style>
+  @media (max-width: 1499.98px) {
+    .requests-table > thead > tr > th,
+    .requests-table > tbody > tr > td { padding-left: 7px !important; padding-right: 7px !important; }
+    .requests-table > thead > tr > th:first-child,
+    .requests-table > tbody > tr > td:first-child { padding-left: 16px !important; }
+    .requests-table .trip-route-compact { width: 225px; }
+  }
+</style>
+@endpush
+
 @section('content')
 
 <div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
@@ -131,15 +143,15 @@
 
 <div class="card">
   <div class="card-body p-0">
-    <div>
-      <table class="table table-hover align-middle mb-0" style="width:100%;">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 requests-table" style="width:100%;">
         <thead class="table-light">
           <tr>
             <th class="ps-4 py-3">Request</th>
             <th class="py-3">Requested by</th>
             <th class="py-3">Type</th>
             <th class="py-3">Trip</th>
-            <th class="py-3">Pickup → Drop</th>
+            <th class="py-3">Pickup → Drop-off</th>
             <th class="py-3">Driver</th>
             <th class="py-3">Payment</th>
             <th class="py-3">Status</th>
@@ -175,8 +187,7 @@
                 @endif
               </td>
               <td>
-                <div class="fw-semibold">{{ \Illuminate\Support\Str::limit($item->pickup_point, 24) }}</div>
-                <small class="text-muted">{{ \Illuminate\Support\Str::limit($item->drop_point, 24) }}</small>
+                <x-trip-route compact :from="$item->pickup_point" :to="$item->drop_point" />
               </td>
               <td>
                 @if($item->driver)

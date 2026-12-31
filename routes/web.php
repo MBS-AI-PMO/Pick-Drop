@@ -30,6 +30,7 @@ use App\Http\Controllers\SosAlertController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\VehicleVerificationController;
+use App\Http\Middleware\IgnoreArrayFilters;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -48,9 +49,9 @@ Route::get('/data-deletion', [LegalController::class, 'deletionForm'])->name('le
 Route::post('/data-deletion', [LegalController::class, 'deletionStore'])->middleware('throttle:5,1')->name('legal.data-deletion.store');
 
 // Protected Admin Routes
-Route::middleware(['auth'])->group(function () {
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::middleware(['auth', 'panel.admin', IgnoreArrayFilters::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/sections/{section}/clear', SectionClearController::class)->name('sections.clear');
 
     // PickDrop Domain Routes
@@ -156,6 +157,7 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/payments/settings', [PaymentSettingController::class, 'update'])->name('payments.settings.update');
     Route::get('/payments/invoices/{invoice}', [InvoiceController::class, 'show'])->name('payments.show');
     Route::get('/payments/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('payments.print');
+    Route::get('/payments/invoices/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('payments.pdf');
     Route::post('/payments/invoices/{invoice}/send', [InvoiceController::class, 'send'])->name('payments.send');
     Route::post('/payments/invoices/{invoice}/pay', [InvoiceController::class, 'recordPayment'])->name('payments.record');
     Route::post('/payments/invoices/{invoice}/stripe', [InvoiceController::class, 'stripeCheckout'])->name('payments.stripe');
@@ -274,7 +276,7 @@ Route::get('/clear-cache', function () {
     Artisan::call('cache:clear');
 
     return 'Cache is cleared';
-})->name('clear-cache');
+})->middleware(['auth', 'panel.admin'])->name('clear-cache');
 
 // HTML 404 for unknown admin pages only. Do not use Route::any() here —
 // it intercepts API POSTs and returns "CSRF token mismatch" instead of JSON.

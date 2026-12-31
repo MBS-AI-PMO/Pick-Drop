@@ -73,7 +73,7 @@ class PickupRequestController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->back()->with('error', 'Failed to load pickup requests: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to load pickup requests: ' . friendly_error($e));
         }
     }
 
@@ -176,7 +176,7 @@ class PickupRequestController extends Controller
         } catch (\RuntimeException $e) {
             return redirect()
                 ->route('pickup-requests.show', $pickupRequest)
-                ->with('error', $e->getMessage());
+                ->with('error', friendly_error($e));
         }
 
         return redirect()
@@ -216,7 +216,7 @@ class PickupRequestController extends Controller
         } catch (\RuntimeException $e) {
             return redirect()
                 ->route('pickup-requests.show', $pickupRequest)
-                ->with('error', $e->getMessage());
+                ->with('error', friendly_error($e));
         }
 
         return redirect()
@@ -240,7 +240,7 @@ class PickupRequestController extends Controller
 
             return redirect()
                 ->route('pickup-requests.index')
-                ->with('error', 'Failed to delete pickup request: ' . $e->getMessage());
+                ->with('error', 'Failed to delete pickup request: ' . friendly_error($e));
         }
     }
 
@@ -260,7 +260,7 @@ class PickupRequestController extends Controller
 
             return redirect()
                 ->route('pickup-requests.index')
-                ->with('error', 'Failed to clear pickup requests: ' . $e->getMessage());
+                ->with('error', 'Failed to clear pickup requests: ' . friendly_error($e));
         }
     }
 
@@ -286,7 +286,7 @@ class PickupRequestController extends Controller
 
             return redirect()
                 ->route('pickup-requests.index')
-                ->with('error', 'Failed to recover pickup requests: ' . $e->getMessage());
+                ->with('error', 'Failed to recover pickup requests: ' . friendly_error($e));
         }
     }
 }
